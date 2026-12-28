@@ -2,6 +2,19 @@
 
 Practice a coding interview by talking through a problem, writing a complete program, and testing it while an AI interviewer follows your reasoning. Afterward, review the final code alongside a scored report.
 
+![Roundstride interview in progress with the Balanced brackets problem, a Python stack solution and a passing sample run](docs/screenshots/interview.png)
+
+In this local practice interview, the Python solution passed both samples. A custom test with a lone closing bracket returned `NO`, as expected.
+
+<details>
+<summary>View the interview report and final code</summary>
+
+Local mode scores testing based on recorded runs. The final program passed all three synthetic checks.
+
+![Balanced brackets report showing a testing score of 7 out of 10, three passing final checks, run history and the saved Python program](docs/screenshots/report.png)
+
+</details>
+
 **Runnable local preview.** A Rust service hosts the React app, stores interviews in PostgreSQL, and runs programs in disposable Docker containers. Local practice uses a browser identity, optional spoken prompts and synthetic checks. Live AI, Google sign-in and hosted execution need separate configuration and staging tests.
 
 ## Run locally
