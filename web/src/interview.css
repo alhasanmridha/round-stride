@@ -1,0 +1,414 @@
+.workspace {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  padding: 0 10px 10px;
+}
+.workbar,
+.work-actions,
+.timer,
+.panel-head,
+.panel-head small,
+.editor-foot,
+.coach b,
+.case-tabs {
+  display: flex;
+  align-items: center;
+}
+.workbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  min-height: 64px;
+  gap: 12px;
+}
+.workbar > button {
+  justify-self: start;
+  margin-left: 8px;
+}
+.workbar .brand {
+  font-size: 20px;
+}
+.workbar .brand img {
+  width: 28px;
+  height: 28px;
+}
+.work-actions {
+  justify-self: end;
+  gap: 10px;
+}
+.work-actions .btn,
+.editor-foot .btn {
+  min-height: 34px;
+  border-radius: 7px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+.timer {
+  justify-content: center;
+  gap: 8px;
+  font: 600 17px var(--mono);
+  letter-spacing: -0.04em;
+}
+.timer svg {
+  color: var(--muted);
+  width: 17px;
+}
+.timer.urgent {
+  color: var(--gold);
+}
+.workspace :is(.notice, .alert) {
+  font-size: 13px;
+  margin: 0 auto 8px;
+  padding: 6px 12px;
+}
+.workspace .alert span button {
+  margin-left: 12px;
+}
+.panes,
+.coding {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+}
+.panes {
+  flex: 1;
+  grid-template-columns: minmax(0, var(--problem)) 14px minmax(0, var(--code));
+  grid-template-rows: 100%;
+}
+.coding {
+  grid-template-rows: minmax(162px, var(--editor)) 14px minmax(112px, var(--tests));
+  grid-template-columns: 100%;
+}
+.coding.collapsed {
+  grid-template-rows: minmax(0, 1fr) 44px;
+  row-gap: 10px;
+}
+.divider {
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  user-select: none;
+  border-radius: 5px;
+  cursor: col-resize;
+  outline-offset: -2px;
+}
+.divider.tests {
+  cursor: row-resize;
+}
+.divider:before {
+  content: '';
+  width: 4px;
+  height: 38px;
+  border-radius: 3px;
+  background: var(--edge);
+}
+.divider.tests:before {
+  width: 38px;
+  height: 4px;
+}
+.divider:hover:before,
+.divider:focus-visible:before,
+.divider:active:before {
+  background: var(--accent);
+}
+.work-panel {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.panel-head {
+  background: var(--raised);
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  height: 43px;
+  flex: none;
+  gap: 9px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 600;
+  justify-content: flex-start;
+}
+.panel-head > svg,
+.coach b svg {
+  color: var(--accent);
+}
+.panel-head.file > svg {
+  color: light-dark(#2565a7, #7eb6ff);
+}
+.panel-head small {
+  margin-left: auto;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.panel-head small svg {
+  width: 16px;
+}
+.panel-head small span:first-letter {
+  text-transform: uppercase;
+}
+.problem-copy {
+  overflow: auto;
+  padding: clamp(16px, 2vw, 30px);
+  line-height: 1.68;
+  font-size: 15px;
+  color: var(--body);
+}
+.problem-copy h1,
+.problem-copy h3 {
+  color: var(--text);
+  margin-bottom: 9px;
+}
+.problem-copy h1 {
+  font-size: clamp(23px, 2vw, 30px);
+}
+.problem-copy h3 {
+  font-size: 16px;
+  margin-top: 24px;
+  letter-spacing: -0.02em;
+}
+.coach {
+  margin: 20px 0;
+  padding: 14px 16px;
+  background: var(--soft);
+  border-radius: 9px;
+  font-size: 14px;
+}
+.coach b {
+  gap: 7px;
+  font-size: 13px;
+  margin-bottom: 5px;
+  color: var(--accent);
+}
+.sample,
+.output {
+  display: grid;
+  gap: 12px;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.sample {
+  background: var(--raised);
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+.sample small,
+.output small {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.sample pre,
+.output pre,
+textarea {
+  font: 13px/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.editor,
+.editor > div {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.editor .cm-editor,
+.editor .cm-gutters {
+  background: var(--panel);
+  color: var(--text);
+  border: 0;
+}
+.editor .cm-editor.cm-focused {
+  outline: none;
+}
+.editor .cm-scroller {
+  font: 14px/1.75 var(--mono);
+  padding: 8px 0;
+}
+.editor .cm-editor .cm-line {
+  padding-left: 12px;
+}
+.editor .cm-gutters .cm-lineNumbers .cm-gutterElement {
+  color: var(--muted);
+  padding-left: 16px;
+}
+.editor .cm-content {
+  caret-color: var(--accent);
+}
+.editor .cm-activeLine,
+.editor .cm-activeLineGutter {
+  background: var(--raised);
+}
+.editor .cm-placeholder {
+  color: var(--muted);
+}
+.editor-foot {
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  min-height: 51px;
+  padding: 0 12px 0 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.run svg {
+  width: 13px;
+}
+.console .panel-head:hover {
+  background: var(--hover);
+}
+.console .panel-head {
+  height: 42px;
+}
+.collapsed .console .panel-head {
+  border: none;
+}
+#test-data {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.case-tabs {
+  gap: 6px;
+  padding: 12px 14px 0;
+  flex-wrap: wrap;
+}
+.case-tabs button,
+.mobile-switch button {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 550;
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+:is(.case-tabs, .mobile-switch) button[aria-pressed='true'],
+.case-tabs button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.output {
+  padding: 14px 20px;
+  color: var(--body);
+  font-size: 13px;
+}
+.output textarea {
+  width: 100%;
+  height: 80px;
+  resize: vertical;
+  padding: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--base);
+}
+.finish-dialog {
+  position: fixed;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  color: var(--text);
+  border-radius: 18px;
+  padding: 28px;
+  width: min(90%, 415px);
+}
+.finish-dialog::backdrop {
+  background: #070707ab;
+  backdrop-filter: blur(3px);
+}
+.finish-dialog .icon-btn {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+.finish-dialog p {
+  color: var(--body);
+  margin: 12px 0 16px;
+}
+.finish-dialog .btn {
+  width: 100%;
+  margin-top: 10px;
+}
+.mobile-switch {
+  display: none;
+}
+@media (max-width: 950px) {
+  .work-actions .mic span {
+    display: none;
+  }
+  .work-actions .mic {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 760px) {
+  .workspace {
+    padding: 0 6px 6px;
+  }
+  .workspace .divider.problem,
+  .panes.reading .coding,
+  .panes.writing .statement {
+    display: none;
+  }
+  .workbar {
+    min-height: 55px;
+    gap: 4px;
+    grid-template-columns: auto 1fr auto;
+  }
+  .workbar .brand span {
+    display: none;
+  }
+  .workbar > button {
+    margin-left: 3px;
+  }
+  .work-actions {
+    gap: 5px;
+  }
+  .work-actions .btn {
+    padding: 0 9px;
+  }
+  .timer {
+    font-size: 15px;
+    gap: 5px;
+  }
+  .mobile-switch {
+    display: flex;
+    background: var(--panel);
+    border-radius: 9px;
+    margin-bottom: 7px;
+    padding: 4px;
+  }
+  .mobile-switch button {
+    flex: 1;
+    min-height: 34px;
+  }
+  .panes {
+    grid-template-columns: 100%;
+  }
+  .coding {
+    grid-template-rows: minmax(135px, var(--editor)) 18px minmax(104px, var(--tests));
+  }
+  .case-tabs {
+    gap: 2px;
+    padding: 8px 8px 0;
+  }
+  .case-tabs button {
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+  .output {
+    padding: 12px;
+  }
+  .editor .cm-scroller {
+    font-size: 13px;
+  }
+  .output textarea {
+    font-size: 16px;
+  }
+  .panel-head {
+    font-size: 13px;
+    padding: 0 12px;
+  }
+}

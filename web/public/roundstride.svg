@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Roundstride</title>
+  <defs>
+    <linearGradient id="orange" x1="12" y1="5" x2="49" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffad68"/>
+      <stop offset="1" stop-color="#ff692d"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#orange)" d="M17 4h37q10 0 8 10l-8 37q-2 9-10 9H10Q0 60 2 50l8-37q2-9 7-9Z"/>
+  <path fill="#151211" d="m15 38 15-9-9-10 6.8-5.2 14.1 17.6L20 45zm16 9 5-8h14l-1.7 8Z"/>
+</svg>

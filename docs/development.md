@@ -1,4 +1,4 @@
-# Running Better Prep
+# Running Roundstride
 
 [Overview](../README.md) · [Candidate guide](user-guide.md) · [Release checks](roadmap.md)
 

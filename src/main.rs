@@ -196,7 +196,7 @@ async fn main() -> anyhow::Result<()> {
     let addr = format!("127.0.0.1:{}", option("PORT").unwrap_or("8080".into()));
     let listener = tokio::net::TcpListener::bind(&addr).await?;
     tokio::spawn(reports::worker(app.clone()));
-    println!("Better Prep listening at http://{addr}");
+    println!("Roundstride listening at http://{addr}");
     axum::serve(listener, routes(app)).await?;
     Ok(())
 }

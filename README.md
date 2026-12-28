@@ -1,4 +1,4 @@
-# Better Prep
+# Roundstride
 
 Practice a coding interview by talking through a problem, writing a complete program, and testing it while an AI interviewer follows your reasoning. Afterward, review the final code alongside a scored report.
 
@@ -14,7 +14,7 @@ npm --offline --prefix web run build
 PREP_MODE=local LIVE_VOICE=false DATABASE_URL=postgres://prep:prep@127.0.0.1:55432/prep cargo run --locked --offline
 ```
 
-Open [Better Prep on localhost](http://127.0.0.1:8080/). Use only trusted practice programs in local mode. Keep the development server and Docker daemon private.
+Open [Roundstride on localhost](http://127.0.0.1:8080/). Use only trusted practice programs in local mode. Keep the development server and Docker daemon private.
 
 ## Start here
 
@@ -43,4 +43,4 @@ Keep design decisions, public examples, and synthetic test fixtures in this repo
 
 ## License
 
-Better Prep is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`).
+Roundstride is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`).

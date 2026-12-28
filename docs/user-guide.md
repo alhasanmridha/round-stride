@@ -1,8 +1,8 @@
 # Candidate guide
 
-[Better Prep](../README.md) · [Interview rules](interview-design.md) · [Troubleshooting](#troubleshooting)
+[Roundstride](../README.md) · [Interview rules](interview-design.md) · [Troubleshooting](#troubleshooting)
 
-**Trying the local preview?** Follow the [setup guide](development.md). The default preview uses a browser identity, real Docker runs and synthetic grading checks. It skips Google sign-in. Use **Prompts off** to turn on optional spoken practice prompts. AI conversation and AI scoring need a separate live configuration. Stay in the same browser profile and use the same address to keep your practice history.
+**Trying the local preview?** Follow the [setup guide](development.md). Choose **Open practice** on the landing page. The default preview uses a browser identity, real Docker runs and synthetic grading checks. It skips Google sign-in. Use **Prompts off** to turn on optional spoken practice prompts. AI conversation and AI scoring need a separate live configuration. Stay in the same browser profile and use the same address to keep your practice history.
 
 ## Before you start
 
@@ -19,11 +19,19 @@ Both choices use **one weekly interview**. Signing in elsewhere with the same ac
 
 ## Start an interview
 
-1. Open the homepage and choose **Continue with Google**. Use the same Google account each time to keep your reports together.
+1. Open the homepage and choose **Sign in with Google**. Use the same Google account each time to keep your reports together.
 2. Check whether an interview is available. If you already have an active interview, choose **Resume interview**.
 3. Select the duration and one of C++, Python, Java, or Kotlin.
 4. Select **Check microphone** and speak for a few seconds. The meter shows input level and releases your microphone after the test. Live interviews request microphone access when you start. If the check fails, fix the issue before starting.
 5. Select **Start interview** when you are ready. The timer and weekly attempt begin when the problem appears. Leaving voluntarily after that point uses the attempt.
+
+## Arrange your workspace
+
+Use the sun or moon in the header to change the theme. Roundstride opens in dark mode and remembers your choice in this browser.
+
+Drag either divider or focus it and use the arrow keys. Double-click it or press Enter to restore the default size. Select **Test cases** to collapse the panel. **Run** opens it again. On phones, switch between **Problem** and **Code & tests**.
+
+Select the Roundstride logo to save and return to Practice. Your timer keeps running while you are away. Use **Resume interview** to continue before the deadline.
 
 ## Work with the interviewer
 
@@ -77,7 +85,7 @@ Hidden tests run after the interview. While the report is being prepared, you ca
 
 ### Read a report
 
-A report should help you choose what to practice next. Consider this illustrative entry.
+Start with your coaching and skill ratings. Scroll down to see the final checks, run history, and saved program. Open previous reports from the recent interviews on Practice or from History. Consider this illustrative entry.
 
 > **Testing · 6/10**
 >

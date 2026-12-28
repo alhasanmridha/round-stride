@@ -1,4 +1,4 @@
-"""Run against a local, disposable Better Prep installation only."""
+"""Run against a local, disposable Roundstride installation only."""
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 from json import dumps, loads

@@ -16,6 +16,14 @@ Candidates should get practice explaining and testing their own solutions under 
 | Ending | Warn with five minutes left. If a candidate finishes early, ask a relevant spoken follow-up if time allows. Otherwise end early. |
 | History | Store feedback, final code, problem details, language, and safe execution results. Do not offer audio or transcript playback. |
 
+## Candidate workspace
+
+Practice shows the current interview or setup above up to three recent interviews. The history list can load independently. A failed history request should leave setup and resume available.
+
+On desktop, the candidate can resize the problem and test panels. On phones, the problem and editor share the same space through tabs. Changing layout or theme keeps the current editor, selected test, deadline, and audio session. The browser stores panel sizes and theme independently of the candidate’s identity.
+
+Reports show individual coaching before technical checks. To select highlights, the frontend uses the highest assessed skill as a strength if it scores at least 7 out of 10. It suggests practicing the lowest assessed skill unless that score ties the highlighted strength. It leaves missing ratings out of both highlights. These choices only affect presentation.
+
 ## How the interviewer makes decisions
 
 | Observation | Response |

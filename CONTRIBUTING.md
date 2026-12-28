@@ -1,4 +1,4 @@
-# Contributing to Better Prep
+# Contributing to Roundstride
 
 Use the [development guide](docs/development.md) to run the local preview, exercise the API and test the microphone flow. Start with synthetic data. Include the relevant test results and note which providers you actually used.
 
@@ -21,7 +21,7 @@ Use the [development guide](docs/development.md) to run the local preview, exerc
 
 ## Licensing contributions
 
-Better Prep uses the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). Submit only material you have permission to contribute under these terms. Preserve existing copyright notices and identify the source and license of any third-party material.
+Roundstride uses the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). Submit only material you have permission to contribute under these terms. Preserve existing copyright notices and identify the source and license of any third-party material.
 
 ## Keep examples safe to publish
 

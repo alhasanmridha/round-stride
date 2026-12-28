@@ -67,7 +67,7 @@ fn fallback(runs: &[Value]) -> Vec<Rating> {
     CATEGORIES.iter().enumerate().map(|(i,name)|{
         let (score,feedback)=if i==4 && !runs.is_empty() && runs.iter().any(|r|r["status"]!="unavailable"&&r["status"]!="pending"){
             (Some(2+(samples.min(2)*2+custom.min(2)) as u8),
-             format!("{samples} successful sample runs and {custom} completed custom runs. This practice score measures run activity only. {}",tips[i]))
+             format!("Sample runs passed · {samples}. Custom runs completed · {custom}. This score measures run activity only. {}",tips[i]))
         }else{(None,format!("No reliable assessment available. {}",tips[i]))};
         Rating{category:name.to_string(),score,feedback}
     }).collect()
