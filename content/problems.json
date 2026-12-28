@@ -1,0 +1,242 @@
+[
+  {
+    "id": "pairs-v1",
+    "minutes": 30,
+    "title": "Pair of indices",
+    "statement": "Find two distinct positions whose values add up to the target. Exactly one pair exists.",
+    "input": "The first line contains n and the target. The next line contains n integers.",
+    "output": "Print the two zero-based indices in increasing order.",
+    "constraints": "2 ≤ n ≤ 100,000. Values and target are between −10⁹ and 10⁹.",
+    "samples": [
+      {
+        "input": "4 9\n2 7 11 15\n",
+        "expected": "0 1"
+      },
+      {
+        "input": "3 6\n3 2 3\n",
+        "expected": "0 2"
+      }
+    ],
+    "hints": [
+      "Which work repeats for each pair?",
+      "What could you remember about earlier values?"
+    ],
+    "followup": "What would change if the input were sorted?"
+  },
+  {
+    "id": "unique-v1",
+    "minutes": 30,
+    "title": "First unique letter",
+    "statement": "Find the earliest letter that occurs exactly once in a string.",
+    "input": "One line containing a string of lowercase English letters.",
+    "output": "Print its zero-based index, or −1 if every letter repeats.",
+    "constraints": "1 ≤ length ≤ 100,000.",
+    "samples": [
+      {
+        "input": "swiss\n",
+        "expected": "1"
+      },
+      {
+        "input": "noon\n",
+        "expected": "-1"
+      }
+    ],
+    "hints": [
+      "When do you know if a letter is unique?",
+      "Can you separate counting from finding the first match?"
+    ],
+    "followup": "How would you handle a continuous stream of letters?"
+  },
+  {
+    "id": "brackets-v1",
+    "minutes": 30,
+    "title": "Balanced brackets",
+    "statement": "Decide whether every opening bracket has a matching closing bracket of the same type, with all pairs properly nested.",
+    "input": "One line containing only the characters ( ) [ ] { } without spaces.",
+    "output": "Print YES if balanced, otherwise NO.",
+    "constraints": "1 ≤ length ≤ 100,000.",
+    "samples": [
+      {
+        "input": "([]){}\n",
+        "expected": "YES"
+      },
+      {
+        "input": "([)]\n",
+        "expected": "NO"
+      }
+    ],
+    "hints": [
+      "Which opener should close first?",
+      "What structure lets you inspect the most recent unmatched opener?"
+    ],
+    "followup": "Could you use less memory with just one bracket type?"
+  },
+  {
+    "id": "bookings-v1",
+    "minutes": 30,
+    "title": "Booking conflicts",
+    "statement": "A room has several reservations in arbitrary order. Determine if any overlap. A booking can begin exactly when another ends.",
+    "input": "The first line contains n. Each of the following n lines contains a start and end time.",
+    "output": "Print YES for any conflict, otherwise NO.",
+    "constraints": "1 ≤ n ≤ 100,000. Each interval satisfies 0 ≤ start < end ≤ 10⁹.",
+    "samples": [
+      {
+        "input": "3\n2 4\n1 2\n3 5\n",
+        "expected": "YES"
+      },
+      {
+        "input": "2\n5 7\n1 5\n",
+        "expected": "NO"
+      }
+    ],
+    "hints": [
+      "What ordering makes comparisons easier?",
+      "After sorting, how many neighbors must you compare?"
+    ],
+    "followup": "How could you support new bookings arriving one at a time?"
+  },
+  {
+    "id": "reach-v1",
+    "minutes": 30,
+    "title": "Reachable tiles",
+    "statement": "Start in the top-left corner of a grid. Move one step up, down, left or right onto open tiles. Count all distinct tiles you can reach, including the start.",
+    "input": "First read rows and columns, then one string per row. A dot is open and # is a wall. Both corners are open.",
+    "output": "Print the number of reachable tiles.",
+    "constraints": "1 ≤ rows, columns ≤ 500.",
+    "samples": [
+      {
+        "input": "3 3\n..#\n#..\n...\n",
+        "expected": "7"
+      },
+      {
+        "input": "2 2\n.#\n#.\n",
+        "expected": "1"
+      }
+    ],
+    "hints": [
+      "What happens when a path loops back?",
+      "How can you mark each tile as soon as it enters your work list?"
+    ],
+    "followup": "How would you count separate regions of open tiles?"
+  },
+  {
+    "id": "ranges-v1",
+    "minutes": 45,
+    "title": "Target ranges",
+    "statement": "Count all nonempty contiguous ranges whose sum equals a given target. Values may be negative.",
+    "input": "Read n and the target, then a line of n integers.",
+    "output": "Print the number of matching ranges.",
+    "constraints": "1 ≤ n ≤ 200,000. Values and target are between −10⁹ and 10⁹. Use 64-bit totals.",
+    "samples": [
+      {
+        "input": "5 3\n1 2 3 -1 1\n",
+        "expected": "3"
+      },
+      {
+        "input": "3 0\n0 0 0\n",
+        "expected": "6"
+      }
+    ],
+    "hints": [
+      "Can you express a range sum using two running totals?",
+      "How many earlier totals give the right difference?"
+    ],
+    "followup": "How would you restrict matches to ranges of at least k elements?"
+  },
+  {
+    "id": "window-v1",
+    "minutes": 45,
+    "title": "Distinct window",
+    "statement": "Find the length of the longest contiguous substring whose characters are all different.",
+    "input": "Read one line of lowercase English letters.",
+    "output": "Print the maximum length.",
+    "constraints": "1 ≤ length ≤ 200,000.",
+    "samples": [
+      {
+        "input": "abba\n",
+        "expected": "2"
+      },
+      {
+        "input": "abcabcbb\n",
+        "expected": "3"
+      }
+    ],
+    "hints": [
+      "Which parts of a valid substring can you reuse?",
+      "When a duplicate arrives, how far must the left boundary move?"
+    ],
+    "followup": "What if the window may contain at most k distinct letters?"
+  },
+  {
+    "id": "warmer-v1",
+    "minutes": 45,
+    "title": "Warmer days",
+    "statement": "For each day, find how many days you must wait for a strictly warmer temperature. Use zero when there is no warmer day.",
+    "input": "Read n, followed by a line with n daily temperatures in order.",
+    "output": "Print n space-separated waiting times.",
+    "constraints": "1 ≤ n ≤ 200,000. Temperatures range from −100 to 100.",
+    "samples": [
+      {
+        "input": "5\n12 13 10 11 15\n",
+        "expected": "1 3 1 1 0"
+      },
+      {
+        "input": "3\n9 9 8\n",
+        "expected": "0 0 0"
+      }
+    ],
+    "hints": [
+      "Which days are still waiting for an answer?",
+      "What order do the unresolved temperatures have?"
+    ],
+    "followup": "Why can a nested loop still take linear time here?"
+  },
+  {
+    "id": "rooms-v1",
+    "minutes": 45,
+    "title": "Minimum rooms",
+    "statement": "Allocate a room to each booking in an unordered schedule. Overlapping bookings need separate rooms. A room can be reused at the exact time its booking ends.",
+    "input": "The first line contains n. Each of the following n lines contains a start and end time.",
+    "output": "Print the minimum number of rooms needed.",
+    "constraints": "1 ≤ n ≤ 100,000. Each interval satisfies 0 ≤ start < end ≤ 10⁹.",
+    "samples": [
+      {
+        "input": "3\n1 8\n2 4\n4 6\n",
+        "expected": "2"
+      },
+      {
+        "input": "2\n2 5\n1 2\n",
+        "expected": "1"
+      }
+    ],
+    "hints": [
+      "When is demand highest?",
+      "How can you order starts and ends at the same time?"
+    ],
+    "followup": "How would you return a specific room assignment for every booking?"
+  },
+  {
+    "id": "route-v1",
+    "minutes": 45,
+    "title": "One wall shortcut",
+    "statement": "Reach the bottom-right corner from the top-left using the fewest steps. Move up, down, left or right. You may turn at most one wall into an open tile.",
+    "input": "First read rows and columns, then one string per row. A dot is open and # is a wall. Both corners are open.",
+    "output": "Print the minimum number of steps, or −1 if no route exists.",
+    "constraints": "1 ≤ rows, columns ≤ 500.",
+    "samples": [
+      {
+        "input": "3 3\n.#.\n###\n...\n",
+        "expected": "4"
+      },
+      {
+        "input": "1 4\n.##.\n",
+        "expected": "-1"
+      }
+    ],
+    "hints": [
+      "When are two visits to the same tile different?",
+      "Can you include the unused wall removal in the search state?"
+    ],
+    "followup": "How would you reconstruct an optimal route?"
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "name": "better-prep-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --experimental-strip-types --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@codemirror/lang-cpp": "^6",
+    "@codemirror/lang-java": "^6",
+    "@codemirror/lang-python": "^6",
+    "@codemirror/language": "^6",
+    "@codemirror/legacy-modes": "^6",
+    "@codemirror/theme-one-dark": "^6",
+    "@uiw/react-codemirror": "^4",
+    "@supabase/supabase-js": "^2",
+    "@fontsource-variable/dm-sans": "^5",
+    "@fontsource-variable/manrope": "^5",
+    "@fontsource-variable/jetbrains-mono": "^5",
+    "lucide-react": "^0.561.0",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5",
+    "typescript": "^5.9",
+    "vite": "^7"
+  }
+}
