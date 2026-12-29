@@ -24,6 +24,7 @@ import {
   type Settings,
   type Session,
 } from './api'
+import { ModePicker, useMode } from './ModePicker'
 import { getMic } from './audio'
 import { countdown, remaining } from './time'
 import { practiceView } from './view'
@@ -130,12 +131,20 @@ function Setup({
   const [language, setLanguage] = useState<Settings['language']>('python')
   const [checking, setChecking] = useState(false)
   const { active } = me
+  const picker = useMode(config, active)
   const { featured, status } = practiceView(me, rows)
   const ready = status === 'ready'
   const scoring = status === 'scoring'
   const start = async () => {
     const started = await launch(
-      active ? { minutes: active.minutes, language: active.language } : { minutes, language }
+      active
+        ? { minutes: active.minutes, language: active.language, mode: active.mode, account: active.account }
+        : {
+            minutes,
+            language,
+            mode: picker.mode,
+            account: picker.mode === 'chatgpt' ? picker.account?.id : undefined,
+          }
     )
     if (!started) refresh()
   }
@@ -144,7 +153,9 @@ function Setup({
       <div className="page-title">
         <h1>
           {ready
-            ? 'Weekly interview'
+            ? config.local
+              ? 'Practice interview'
+              : 'Weekly interview'
             : active
               ? 'Continue your interview'
               : scoring
@@ -156,21 +167,25 @@ function Setup({
         {ready && (
           <span className="available">
             <CircleCheck />
-            Available this week
+            {config.local ? 'Local practice' : 'Available this week'}
           </span>
         )}
       </div>
       <p className="subtitle">
         {active
           ? 'The original timer is still running. Resume with your saved program.'
-          : !ready
+          : !ready && me.reset
             ? 'Your next interview is available ' + date(me.reset) + '.'
-            : config.voice
-              ? 'Talk through one coding problem with a live AI interviewer.'
-              : 'Run code locally with optional spoken prompts. Live AI and AI ratings are off.'}
+            : config.local
+              ? 'Choose how you want to practice. Start another round whenever you like.'
+              : 'Talk through one coding problem with a live AI interviewer.'}
       </p>
       {(ready || active || featured) && (
         <div className="setup surface">
+          {config.local &&
+            (ready || active?.mode === 'chatgpt' || (active?.mode === 'voice' && !config.voice)) && (
+              <ModePicker picker={picker} voice={config.voice} busy={busy || checking} resume={!!active} />
+            )}
           {ready ? (
             <>
               <fieldset disabled={busy}>
@@ -224,7 +239,9 @@ function Setup({
           <div className="setup-actions">
             {featured ? (
               <>
-                <span className="muted">{scoring ? 'Checking your final program…' : 'Interview complete'}</span>
+                <span className="muted">
+                  {scoring ? 'Checking your final program…' : 'Interview complete'}
+                </span>
                 <button className="btn primary" disabled={busy} onClick={() => open(featured.id)}>
                   {scoring ? 'View status' : 'View report'}
                   <ArrowRight />
@@ -232,8 +249,16 @@ function Setup({
               </>
             ) : (
               <>
-                <MicCheck busy={busy} checking={checking} setChecking={setChecking} />
-                <button className="btn primary" onClick={start} disabled={checking || busy}>
+                {picker.mode === 'voice' ? (
+                  <MicCheck busy={busy} checking={checking} setChecking={setChecking} />
+                ) : (
+                  <span className="muted">
+                    {picker.mode === 'chatgpt'
+                      ? 'Text interview · No microphone needed'
+                      : 'Independent practice'}
+                  </span>
+                )}
+                <button className="btn primary" onClick={start} disabled={checking || busy || picker.blocked}>
                   {busy ? (
                     <>
                       <LoaderCircle className="spin" />
@@ -256,7 +281,7 @@ function Setup({
           </div>
         </div>
       )}
-      {ready && (
+      {ready && me.reset && (
         <div className="fine-print">
           <CalendarClock />
           Your weekly attempt starts when the problem appears. Next reset · {date(me.reset)}
@@ -277,7 +302,7 @@ function InterviewRows({ rows, open, busy }: { rows: History; open: Props['open'
           <span>{row.minutes} min</span>
           <time dateTime={row.started_at}>{date(row.started_at)}</time>
           <span className="record-link">
-            {row.state === 'scoring' ? 'Scoring' : 'View report'}
+            {row.state === 'scoring' ? 'Scoring' : row.retryable ? 'Retry scoring' : 'View report'}
             <ChevronRight />
           </span>
         </button>
@@ -324,7 +349,7 @@ export function Dashboard(props: Props) {
     return () => clearTimeout(poll)
   }, [history, historyError])
   useEffect(() => {
-    if (!me || me.active || me.eligible) return
+    if (!me?.reset || me.active || me.eligible) return
     const reset = setTimeout(refresh, Math.max(60000, Date.parse(me.reset) - Date.now() + 1000))
     return () => clearTimeout(reset)
   }, [me])

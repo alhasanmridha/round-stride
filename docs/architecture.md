@@ -6,9 +6,9 @@
 
 ## What must stay true
 
-- An account gets one interview per week across devices. Reopening it keeps the same deadline and problem.
+- Hosted accounts get one interview per week across devices. Local profiles have no weekly cap. Reopening it keeps the same deadline and problem.
 - The interviewer can discuss recent edits. A test result always belongs to the revision that ran.
-- Each interview has one original program for grading. Follow-ups are spoken. Hidden checks start only after the interview ends.
+- Each interview has one original program for grading. Follow-ups use the selected interview mode. Hidden checks start only after the interview ends.
 - Only the owner can retrieve a report or final program. The public repository and browser bundle contain no production secrets or private grading cases.
 
 ## System boundary
@@ -45,6 +45,7 @@ One Rust service can host the API and grading worker initially. Store the deadli
 | [src/sessions.rs](../src/sessions.rs) and [migrations](../migrations) | Interview lifecycle, weekly charges, revisions, run records and SQLx schema |
 | [src/voice.rs](../src/voice.rs) and [web/src/audio.ts](../web/src/audio.ts) | WebRTC setup, server WebSocket, media readiness, speech and interruption handling |
 | [src/runner.rs](../src/runner.rs) and [runner](../runner) | Hosted Judge0 adapter, local disposable containers and result checks |
+| [src/chatgpt](../src/chatgpt) and [src/turns.rs](../src/turns.rs) | Local OAuth registrations, streamed inference and proactive text questions |
 | [src/reports.rs](../src/reports.rs) | Deadline sweep, grading lease, validated ratings and practice fallback |
 | [content](../content) and [src/problems.rs](../src/problems.rs) | Versioned statements, synthetic examples, selection and starters |
 | [web/src](../web/src) | React app, CodeMirror, API, controls, history and report |

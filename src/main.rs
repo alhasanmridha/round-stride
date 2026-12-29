@@ -1,7 +1,9 @@
+mod chatgpt;
 mod problems;
 mod reports;
 mod runner;
 mod sessions;
+mod turns;
 mod voice;
 use axum::{
     Json, Router,
@@ -21,6 +23,8 @@ use uuid::Uuid;
 
 type App = Arc<Services>;
 struct Services {
+    local: bool,
+    chatgpt: Option<chatgpt::Client>,
     db: PgPool,
     auth: Option<(String, String)>,
     ai: Option<String>,
@@ -31,6 +35,21 @@ struct Services {
     calls: voice::Calls,
 }
 
+impl Services {
+    fn default_mode(&self) -> &'static str {
+        if self.ai.is_some() {
+            "voice"
+        } else {
+            "practice"
+        }
+    }
+    fn plan(&self) -> Result<&chatgpt::Client, Error> {
+        self.chatgpt.as_ref().ok_or(Error(
+            StatusCode::NOT_FOUND,
+            "ChatGPT connections are local only.",
+        ))
+    }
+}
 #[derive(Debug)]
 struct Error(StatusCode, &'static str);
 impl IntoResponse for Error {
@@ -60,6 +79,25 @@ const UNAUTHORIZED: Error = Error(StatusCode::UNAUTHORIZED, "Please sign in with
 type Api = Result<Json<Value>, Error>;
 
 async fn auth(State(app): State<App>, mut request: Request, next: Next) -> Result<Response, Error> {
+    if app.local {
+        // Only serve local credentials and owner data through loopback origins.
+        let host = request
+            .headers()
+            .get("host")
+            .and_then(|h| h.to_str().ok())
+            .and_then(|h| h.parse::<axum::http::uri::Authority>().ok());
+        if !host.is_some_and(|h| matches!(h.host(), "127.0.0.1" | "localhost"))
+            || request
+                .headers()
+                .get("sec-fetch-site")
+                .is_some_and(|v| v == "cross-site")
+        {
+            return Err(Error(
+                StatusCode::FORBIDDEN,
+                "Open the local app on loopback.",
+            ));
+        }
+    }
     let bearer = request
         .headers()
         .get("authorization")
@@ -102,11 +140,11 @@ async fn auth(State(app): State<App>, mut request: Request, next: Next) -> Resul
     Ok(response)
 }
 async fn config(State(app): State<App>) -> Json<Value> {
-    Json(json!({"supabase":app.auth,"voice":app.ai.is_some()}))
+    Json(json!({"local":app.local,"supabase":app.auth,"voice":app.ai.is_some()}))
 }
 fn routes(app: App) -> Router {
     use sessions::*;
-    let protected = Router::new()
+    let mut protected = Router::new()
         .route("/me", get(me))
         .route("/interviews", get(history).post(prepare))
         .route("/interviews/{id}", get(show))
@@ -118,9 +156,21 @@ fn routes(app: App) -> Router {
         .route("/interviews/{id}/runs/{run}", get(result))
         .route("/interviews/{id}/discuss", post(discuss))
         .route("/interviews/{id}/finish", post(finish))
-        .route("/interviews/{id}/report", get(show))
-        .layer(middleware::from_fn_with_state(app.clone(), auth));
-    Router::new()
+        .route("/interviews/{id}/report", get(show));
+    let mut router = Router::new();
+    if app.local {
+        protected = protected
+            .route("/interviews/{id}/turns", post(turns::send))
+            .route("/interviews/{id}/report/retry", post(reports::retry))
+            .route("/chatgpt/connect", post(chatgpt::connect))
+            .route("/chatgpt/accounts", get(chatgpt::accounts))
+            .route("/chatgpt/disconnect", post(chatgpt::disconnect));
+        router = router
+            .route("/auth/start", get(chatgpt::authorize))
+            .route("/auth/callback", get(chatgpt::callback));
+    }
+    let protected = protected.layer(middleware::from_fn_with_state(app.clone(), auth));
+    router
         .nest("/api/v1", protected.route("/config", get(config)))
         .fallback_service(ServeDir::new("web/dist"))
         .with_state(app)
@@ -181,8 +231,16 @@ async fn main() -> anyhow::Result<()> {
         .await?;
     sqlx::migrate!().run(&mut *migration).await?;
     drop(migration);
+    let addr = format!("127.0.0.1:{}", option("PORT").unwrap_or("8080".into()));
+    let listener = tokio::net::TcpListener::bind(&addr).await?;
     let app = Arc::new(Services {
+        chatgpt: if local {
+            Some(chatgpt::Client::new(listener.local_addr()?.port())?)
+        } else {
+            None
+        },
         db,
+        local,
         auth,
         ai,
         judge,
@@ -193,8 +251,6 @@ async fn main() -> anyhow::Result<()> {
         cases,
         calls: Default::default(),
     });
-    let addr = format!("127.0.0.1:{}", option("PORT").unwrap_or("8080".into()));
-    let listener = tokio::net::TcpListener::bind(&addr).await?;
     tokio::spawn(reports::worker(app.clone()));
     println!("Roundstride listening at http://{addr}");
     axum::serve(listener, routes(app)).await?;

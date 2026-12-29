@@ -29,6 +29,16 @@ Visit [127.0.0.1 on port 8080](http://127.0.0.1:8080/). Axum applies migrations 
 
 **Local execution.** Each run uses the prebuilt image with pulling disabled, no host mounts, no external network, a read-only root and a writable temporary filesystem. A non-root process gets one CPU, 768 MiB, 96 processes, up to 22 seconds to compile and four seconds to run. The local Docker path is for trusted development exercises. It has no production security certification. Limit the API to loopback and keep access to Docker private.
 
+## Connect ChatGPT locally
+
+Use [127.0.0.1](http://127.0.0.1:8080/) in the same browser profile each time. Keep the service on loopback. Choose **Start practicing → ChatGPT text → Continue with ChatGPT**. Sign in to the intended account and workspace, then grant permission to use the plan. Identity-only consent leaves the mode disconnected from plan usage. Choose **Continue with ChatGPT** again to grant it. Choose **Add account** to register another account or workspace.
+
+The server follows OpenAI’s [open-source OAuth guide](https://developers.openai.com/siwc/token-sharing-open-source/sign-in). It registers Roundstride dynamically with a stable `urn:uuid:` host identifier, a loopback callback on the API port and no client secret. Keep the API running until sign-in finishes. Use the numeric loopback host in the Vite dev server too. The browser profile and port identify local history separately from ChatGPT.
+
+The Rust process stores the host ID and per-profile credential files under `~/.roundstride` outside the repository. On Unix the directory is owner-only (0700) and new files are 0600. These are sensitive files, not encrypted by the app. Do not share, sync, mount in containers or commit them. Disconnect from the account picker to clear local tokens and request revocation. If revocation fails, check ChatGPT Settings → Security and login → Login connections. The registration and history remain available for reconnection.
+
+**Live verification consumes plan usage.** With no API key, send a synthetic explanation and verify a relevant response. Edit a draft, run a sample, wait through a quiet pause and check that the interviewer asks once. Reload and resume. Finish and check all five report categories. Start another interview in the same week. Inspect [ChatGPT usage](https://chatgpt.com/settings/usage) and disconnect. Verify independent practice remains available. No automated test requires personal credentials.
+
 ## Verification
 
 Run these checks with the default local settings. Start the service first so the database has its migrations. The API journey creates an independent synthetic account and keeps its completed report in the development database.
@@ -44,17 +54,17 @@ python3 tests/journey.py
 TEST_DATABASE_URL=postgres://prep:prep@127.0.0.1:55432/prep cargo test --offline --locked -- --include-ignored --nocapture
 ```
 
-- The regular Rust tests cover rotation, week boundaries, turn timing, result comparison and rating validation. The last command also runs the four compiler checks and a simulated WebSocket conversation against PostgreSQL. Only use a disposable test database.
+- The regular Rust tests cover rotation, week boundaries, turn timing, result comparison and rating validation. The last command also runs the four compiler checks, a simulated WebSocket conversation and a loopback OAuth / Responses test with signed synthetic tokens, hosted quota checks and report retries. Only use a disposable test database.
 - Browser logic tests simulate media setup, mute, cleanup and a rejected offer. The timer test checks server time after refresh. No test sends audio to an external provider.
 - The fixture test independently checks expected answers for 20 public samples and 30 synthetic grading cases. It does not certify the entire language matrix.
-- The API journey covers concurrent preparation and reveal, takeover, stale writes, status codes, revision-specific runs, custom input, compile failure, crash, timeout, final edits, a frozen discussion, post-session checks, owner isolation and weekly denial.
+- The API journey covers concurrent preparation and reveal, takeover, stale writes, status codes, revision-specific runs, custom input, compile failure, crash, timeout, final edits, a frozen discussion, post-session checks, owner isolation and starting a second local interview that week.
 - For browser verification, start a session, edit a program, wait for **Saved**, refresh, resume and check the same program and deadline. Run a sample and custom input. Select **Finish**, discuss a follow-up, then finish and reopen the report from **History**. Restart the service and reopen it again.
 
 ## Test live audio separately
 
 **Microphone check** measures input locally for about four seconds. Close the check or wait for it to finish. It releases the device without starting a session. This is available without provider credentials.
 
-For an explicit live test on a trusted development machine, set `LIVE_VOICE=true` and `OPENAI_API_KEY` in the ignored `.env`, keep `PREP_MODE=local`, and restart. This enables billable Realtime and report requests. It still uses the local identity, Docker and synthetic grading cases. Use only synthetic code and speech. Without this opt-in, local mode uses optional browser speech synthesis and a limited practice report.
+For an explicit live test on a trusted development machine, set `LIVE_VOICE=true` and `OPENAI_API_KEY` in the ignored `.env`, keep `PREP_MODE=local`, and restart. This enables billable Realtime and report requests. It still uses the local identity, Docker and synthetic grading cases. Use only synthetic code and speech. Without this opt-in, choose independent practice or connect a ChatGPT plan for text interviews. Plan usage does not cover Realtime voice.
 
 1. Check microphone input. Deny access once and verify the allowance remains available. Retry with headphones and microphone access.
 2. Wait for the greeting. Interrupt it and check that the remaining audio stops. Pause, edit, run a sample, then ask the interviewer about the result. Confirm it distinguishes the revision that ran from the latest draft.

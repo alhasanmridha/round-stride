@@ -412,3 +412,103 @@ textarea {
     padding: 0 12px;
   }
 }
+
+.statement > .problem-copy {
+  flex: 1;
+  min-height: 0;
+}
+.text-chat {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--edge);
+  background: var(--panel);
+  flex: none;
+}
+.text-chat.expanded {
+  height: clamp(215px, 42%, 430px);
+  max-height: 75%;
+}
+.chat-heading {
+  padding: 10px 15px;
+  background: var(--raised);
+  font-size: 14px;
+  justify-content: flex-start;
+}
+.chat-heading svg:first-child {
+  color: var(--accent);
+}
+.chat-heading svg:last-child {
+  margin-left: auto;
+}
+.transcript {
+  flex: 1;
+  overflow: auto;
+  padding: 0 14px;
+  line-height: 1.5;
+  font-size: 14px;
+  color: var(--body);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.transcript p {
+  margin: 10px 0;
+}
+.transcript .candidate {
+  margin-left: auto;
+  width: fit-content;
+  max-width: 90%;
+  padding: 7px 12px;
+  border-radius: 12px 12px 3px 12px;
+  background: var(--soft);
+  color: var(--text);
+}
+.followup {
+  color: var(--accent);
+  font-weight: 600;
+}
+.composer,
+.usage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 12px;
+  gap: 5px;
+}
+.composer {
+  border: 1px solid var(--edge);
+  background: var(--base);
+  border-radius: 10px;
+  padding: 7px;
+}
+.composer:focus-within {
+  border-color: var(--accent);
+}
+.composer textarea {
+  padding: 2px 4px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  font-size: 14px;
+  width: 100%;
+  line-height: 1.3;
+  min-width: 0;
+}
+.composer .btn {
+  padding: 0 9px;
+  min-height: 36px;
+}
+.usage-row {
+  font-size: 12px;
+  margin-block: 6px;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  .composer textarea {
+    font-size: 16px;
+  }
+  .text-chat.expanded {
+    height: 48%;
+  }
+}

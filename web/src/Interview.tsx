@@ -27,11 +27,17 @@ import {
 import { api, languages, message, type Session, type Run, wait } from './api'
 import type { Connection } from './audio'
 import { Alert, Brand, ThemeButton, useTheme } from './ui'
+import { Chat } from './Chat'
 import { usePanels } from './usePanels'
 import { verdict } from './view'
 import { countdown, remaining } from './time'
 
-const extensions = { python: [python()], cpp: [cpp()], java: [java()], kotlin: [StreamLanguage.define(kotlin)] }
+const extensions = {
+  python: [python()],
+  cpp: [cpp()],
+  java: [java()],
+  kotlin: [StreamLanguage.define(kotlin)],
+}
 const files = { python: 'main.py', cpp: 'main.cpp', java: 'Main.java', kotlin: 'Main.kt' }
 type Props = {
   session: Session
@@ -52,6 +58,8 @@ export default function Interview({ session, connection, voice, offline, done, l
     else dialog.current?.close()
   }, [showDialog])
   const path = '/interviews/' + session.id
+  const chat = session.mode === 'chatgpt'
+  const [unread, markUnread] = useState(false)
   const p = session.problem
   const [state, setState] = useState(session)
   const [code, setCode] = useState(session.source)
@@ -220,6 +228,7 @@ export default function Interview({ session, connection, voice, offline, done, l
       saved.current = next
       if (next.state === 'discussion') {
         setState(next)
+        if (chat) read(true)
         setRevision(next.revision)
         setSave('Frozen')
         if (speak && next.followup) say(next.followup)
@@ -275,20 +284,22 @@ export default function Interview({ session, connection, voice, offline, done, l
               <span>{muted ? 'Muted' : 'Mic on'}</span>
             </button>
           ) : (
-            <button
-              className="btn secondary mic"
-              disabled={locked}
-              aria-label="Spoken prompts"
-              aria-pressed={speak}
-              onClick={() => {
-                if (!speak) say(prompt)
-                else window.speechSynthesis?.cancel()
-                setSpeak(!speak)
-              }}
-            >
-              {speak ? <Volume2 className="good" /> : <VolumeX />}
-              <span>Prompts {speak ? 'on' : 'off'}</span>
-            </button>
+            !chat && (
+              <button
+                className="btn secondary mic"
+                disabled={locked}
+                aria-label="Spoken prompts"
+                aria-pressed={speak}
+                onClick={() => {
+                  if (!speak) say(prompt)
+                  else window.speechSynthesis?.cancel()
+                  setSpeak(!speak)
+                }}
+              >
+                {speak ? <Volume2 className="good" /> : <VolumeX />}
+                <span>Prompts {speak ? 'on' : 'off'}</span>
+              </button>
+            )
           )}
           <button className="btn inverse" disabled={locked} onClick={() => setShowDialog(true)}>
             Finish
@@ -320,8 +331,14 @@ export default function Interview({ session, connection, voice, offline, done, l
       )}
       {ended && <div className="notice">Time’s up. Finalizing your last saved draft…</div>}
       <div className="mobile-switch" role="group" aria-label="Workspace view">
-        <button aria-pressed={reading} onClick={() => read(true)}>
-          Problem
+        <button
+          aria-pressed={reading}
+          onClick={() => {
+            read(true)
+            markUnread(false)
+          }}
+        >
+          {chat ? (unread ? 'New reply · Chat' : 'Problem & chat') : 'Problem'}
         </button>
         <button aria-pressed={!reading} onClick={() => read(false)}>
           Code &amp; tests
@@ -336,15 +353,19 @@ export default function Interview({ session, connection, voice, offline, done, l
           <article className="problem-copy">
             <h1>{p.title}</h1>
             <p>{p.statement}</p>
-            <aside className="coach">
-              <b>
-                <AudioLines />
-                {discussion ? 'Follow-up discussion' : voice ? 'AI interviewer' : 'Practice prompt'}
-              </b>
-              <p>
-                {voice && !discussion ? 'Think aloud as you work. Ask for clarification at any point.' : prompt}
-              </p>
-            </aside>
+            {!chat && (
+              <aside className="coach">
+                <b>
+                  <AudioLines />
+                  {discussion ? 'Follow-up discussion' : voice ? 'AI interviewer' : 'Practice prompt'}
+                </b>
+                <p>
+                  {voice && !discussion
+                    ? 'Think aloud as you work. Ask for clarification at any point.'
+                    : prompt}
+                </p>
+              </aside>
+            )}
             <h3>Input</h3>
             <p>{p.input}</p>
             <h3>Output</h3>
@@ -367,6 +388,23 @@ export default function Interview({ session, connection, voice, offline, done, l
               </section>
             ))}
           </article>
+          {chat && (
+            <Chat
+              session={state}
+              controller={connection.controller}
+              save={async () => {
+                await flush()
+                return saved.current.revision
+              }}
+              code={code}
+              custom={custom}
+              disabled={locked}
+              paused={running || showDialog || saveStatus !== 'Saved'}
+              onReply={() => {
+                if (!reading) markUnread(true)
+              }}
+            />
+          )}
         </section>
         <div {...divider('problem')} />
         <section className={'coding' + (collapsed ? ' collapsed' : '')} aria-label="Code and tests">
@@ -494,7 +532,12 @@ export default function Interview({ session, connection, voice, offline, done, l
           if (busy) e.preventDefault()
         }}
       >
-        <button className="icon-btn" disabled={busy} aria-label="Keep going" onClick={() => setShowDialog(false)}>
+        <button
+          className="icon-btn"
+          disabled={busy}
+          aria-label="Keep going"
+          onClick={() => setShowDialog(false)}
+        >
           <X />
         </button>
         <h2 id="finish-title">{discussion ? 'Finish discussion?' : 'Ready to finish?'}</h2>

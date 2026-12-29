@@ -351,26 +351,27 @@ const guide = [
     'See what went well and what to work on. Revisit your final code and test runs alongside the feedback.',
   ],
 ] as const
-const questions = [
+const questions = (local: boolean) => [
   [
     'How often can I practice?',
-    'You get one interview each week. Your allowance resets on Monday at 00:00 UTC. Practice shows the next reset in your local time.',
+    local
+      ? 'Practice as often as you like. ChatGPT plan limits still apply when you use ChatGPT.'
+      : 'You get one interview each week. Your allowance resets on Monday at 00:00 UTC. Practice shows the next reset in your local time.',
   ],
   [
     'Which programming languages can I use?',
     'Choose Python, C++, Java, or Kotlin. Write a complete program that reads standard input and prints the requested output.',
   ],
-  [
-    'Do I need a microphone?',
-    'A live interview requires a microphone. You can check it before starting. The local practice mode also works without a microphone, using optional spoken prompts.',
-  ],
+  ['Do I need a microphone?', 'Only live voice requires a microphone. You can check it before starting.'],
   [
     'What if I lose my connection?',
     'Return to Practice and choose Resume interview. Your last saved code will be there. The clock keeps running while you’re away, and your last saved draft is submitted when time runs out.',
   ],
   [
     'When does the timer start?',
-    'The timer starts when the problem appears. Previewing the workspace and checking your microphone won’t use your weekly interview.',
+    local
+      ? 'The timer starts when the problem appears.'
+      : 'The timer starts when the problem appears. Previewing the workspace and checking your microphone won’t use your weekly interview.',
   ],
 ]
 
@@ -417,11 +418,12 @@ export function Landing({ enter, local, signedIn, busy, alert }: Props) {
               <h1>
                 Coding interviews,
                 <br />
-                <span>practiced out loud.</span>
+                <span>{local ? 'at your own pace.' : 'practiced out loud.'}</span>
               </h1>
               <p>
-                Solve coding problems, talk through your approach with a live AI interviewer, and get feedback on
-                every round.
+                {local
+                  ? 'Practice independently or use your ChatGPT plan for a text interview and personalized feedback.'
+                  : 'Solve coding problems, talk through your approach with a live AI interviewer, and get feedback on every round.'}
               </p>
               <div className="hero-actions">
                 <button className="btn primary" disabled={busy} onClick={enter}>
@@ -447,7 +449,9 @@ export function Landing({ enter, local, signedIn, busy, alert }: Props) {
                   <span>0{i + 1}</span>
                 </div>
                 <h3>{title}</h3>
-                <p>{body}</p>
+                <p>
+                  {local && i === 0 ? 'Choose your interview mode, duration and programming language.' : body}
+                </p>
               </article>
             ))}
           </div>
@@ -479,7 +483,8 @@ export function Landing({ enter, local, signedIn, busy, alert }: Props) {
               Practice next
             </h3>
             <p>
-              Explain why you check for a match before storing the current value. Try a target of 6 with two 3s.
+              Explain why you check for a match before storing the current value. Try a target of 6 with two
+              3s.
             </p>
           </article>
         </section>
@@ -489,7 +494,7 @@ export function Landing({ enter, local, signedIn, busy, alert }: Props) {
             <h2>Common questions</h2>
           </div>
           <div>
-            {questions.map(([q, a]) => (
+            {questions(local).map(([q, a]) => (
               <details key={q}>
                 <summary>
                   {q}

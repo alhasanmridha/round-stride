@@ -5,10 +5,14 @@
 **Implemented schema.** [Migration 1](../migrations/0001_interviews.sql) creates two tables in the `prep` schema. SQLx keeps its migration ledger in `public`. The design below also describes the intended split as the system grows.
 
 - `prep.interviews` holds owner, duration, versioned problem ID, language, revision, program, temporary notes, deadline, controller, grading progress and published JSON report. The states are `preparing`, `active`, `discussion`, `scoring` and `complete`. Reconnecting replaces the controller. Discussion locks the program.
-- The open-session index and unique `(owner, charge_week)` enforce admission. The UTC Monday date is null until reveal. A transaction locks the session, assigns the problem, and sets charge and deadline. The local browser supplies a random test identity. Hosted mode uses the authenticated account UUID.
+- The open-session index and unique `(owner, charge_week)` enforce admission. For hosted interviews the UTC Monday date is null until reveal. A transaction locks the session, assigns the problem, and sets charge and deadline. The local browser supplies a random test identity. Hosted mode uses the authenticated account UUID.
 - `prep.runs` stores visible run metadata. The queued source and input are held in memory. Pending jobs abandoned for two minutes become unavailable. Raw visible results are cleared on report publication. Hidden checks persist only status strings in the interview row.
 - The worker leases a scoring row for two minutes and checkpoints each private outcome. Successful publication clears the controller and temporary observations. A sweep clears remaining notes one day after a session ends and removes abandoned preparations after five minutes. Production deletion and backup windows are pending.
 - Problem versions and fixtures live in files. Keep all IDs used by existing sessions available and immutable. The hosted grading file must be provided separately.
+
+[Migration 2](../migrations/0002_local_interviews.sql) adds the mode and an opaque account reference. Local interviews always leave `charge_week` null. Existing historical charges stay untouched. Older open interviews pick up the previous voice configuration on resume. The browser preference only affects new interviews.
+
+Text sessions keep up to 16 recent turns for resuming and up to 12,000 characters of temporary observations for scoring. Ending the interview clears the conversation. A confirmed ChatGPT limit is the exception to the usual note cleanup. The completed report remains visible with a fixed `retry_until` of 168 hours after the end. A manual retry reuses the two-minute lease on that completed row. It never reruns code. Success clears notes immediately. Expiry blocks retry even before the cleanup sweep runs. OAuth credentials stay outside PostgreSQL.
 
 ## Proposed normalized relationships
 

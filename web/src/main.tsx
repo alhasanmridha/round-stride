@@ -54,6 +54,21 @@ function App() {
           go('practice')
         } else {
           setName('Local practice')
+          const result = new URLSearchParams(location.search).get('chatgpt')
+          if (result) {
+            history.replaceState(null, '', location.pathname)
+            go('practice')
+            if (result === 'connected') {
+              localStorage.setItem('roundstride.mode', 'chatgpt')
+              localStorage.removeItem('roundstride.account')
+            } else
+              setError(
+                result === 'cancelled'
+                  ? 'ChatGPT sign-in was cancelled.'
+                  : 'Could not verify ChatGPT sign-in. Try again.'
+              )
+            return
+          }
           const last = sessionStorage.getItem('roundstride.localPage')
           if (last === 'practice' || last === 'history') go(last)
         }
@@ -91,7 +106,7 @@ function App() {
     let mic: MediaStream | null = null
     let connection: Connection | undefined
     try {
-      if (config?.voice) mic = await getMic()
+      if (settings.mode === 'voice') mic = await getMic()
       const { id } = await api<{ id: string }>('/interviews', settings)
       const path = '/interviews/' + id
       connection = await connect(path, mic, () => setOffline(true))
@@ -126,7 +141,10 @@ function App() {
     }
   }
   const alert = error && (
-    <Alert dismiss={config ? () => setError('') : undefined} retry={!config ? () => location.reload() : undefined}>
+    <Alert
+      dismiss={config ? () => setError('') : undefined}
+      retry={!config ? () => location.reload() : undefined}
+    >
       {error}
     </Alert>
   )
@@ -135,7 +153,7 @@ function App() {
       <Suspense fallback={<Loading>Opening interview…</Loading>}>
         <Interview
           {...live}
-          voice={config.voice}
+          voice={live.session.mode === 'voice'}
           offline={offline}
           done={results}
           leave={() => {

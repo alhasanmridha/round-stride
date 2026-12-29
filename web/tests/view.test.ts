@@ -1,6 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { coaching, defaultSizes, panelSizes, practiceView, verdict } from '../src/view.ts'
+import {
+  coaching,
+  defaultSizes,
+  initialMode,
+  modeBlocked,
+  panelSizes,
+  practiceView,
+  verdict,
+} from '../src/view.ts'
 import type { History, Me, Report, Session } from '../src/api.ts'
 
 test('layout preferences are bounded even with bad storage data', () => {
@@ -67,4 +75,26 @@ test('completed custom runs and unavailable checks do not imply pass or failure'
   assert.equal(verdict('completed'), 'muted')
   assert.equal(verdict('unavailable'), 'muted')
   assert.equal(verdict('wrong_answer'), 'bad')
+})
+
+test('mode preferences only apply locally and never select paid voice on a fresh profile', () => {
+  assert.equal(initialMode(true, null), 'practice')
+  assert.equal(initialMode(true, 'unknown'), 'practice')
+  assert.equal(initialMode(true, 'chatgpt'), 'chatgpt')
+  assert.equal(initialMode(true, 'voice'), 'voice')
+  assert.equal(initialMode(false, 'chatgpt'), 'voice')
+})
+
+test('missing consent prevents starting text but leaves editing and tests available on resume', () => {
+  assert.equal(modeBlocked('chatgpt', false, true, false), true)
+  assert.equal(modeBlocked('chatgpt', true, false, false), false)
+  assert.equal(modeBlocked('chatgpt', false, false, true), false)
+  assert.equal(modeBlocked('voice', false, false, true), true)
+  assert.equal(modeBlocked('practice', false, false, false), false)
+})
+
+test('a local score in progress stays in recent interviews without blocking a new session', () => {
+  const view = practiceView({ ...ready, reset: null }, [{ ...rows[0], state: 'scoring' }])
+  assert.equal(view.status, 'ready')
+  assert.equal(view.recent[0].state, 'scoring')
 })

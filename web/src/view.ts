@@ -1,4 +1,14 @@
-import type { History, Me, Report } from './api.ts'
+import type { History, Me, Mode, Report } from './api.ts'
+
+export function initialMode(local: boolean, last: string | null): Mode {
+  if (!local) return 'voice'
+  return last === 'voice' || last === 'chatgpt' ? last : 'practice'
+}
+
+export function modeBlocked(mode: Mode, resuming: boolean, voice: boolean, plan: boolean) {
+  // A disconnected candidate can still finish their code against the original deadline.
+  return (mode === 'chatgpt' && !resuming && !plan) || (mode === 'voice' && !voice)
+}
 
 export const defaultSizes = { problem: 38, tests: 34 }
 export type Sizes = typeof defaultSizes

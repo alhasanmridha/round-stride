@@ -9,13 +9,13 @@ In this local practice interview, the Python solution passed both samples. A cus
 <details>
 <summary>View the interview report and final code</summary>
 
-Local mode scores testing based on recorded runs. The final program passed all three synthetic checks.
+Independent practice scores testing based on recorded runs. The final program passed all three synthetic checks.
 
 ![Balanced brackets report showing a testing score of 7 out of 10, three passing final checks, run history and the saved Python program](docs/screenshots/report.png)
 
 </details>
 
-**Runnable local preview.** A Rust service hosts the React app, stores interviews in PostgreSQL, and runs programs in disposable Docker containers. Local practice uses a browser identity, optional spoken prompts and synthetic checks. Live AI, Google sign-in and hosted execution need separate configuration and staging tests.
+**Runnable local preview.** A Rust service hosts the React app, stores interviews in PostgreSQL, and runs programs in disposable Docker containers. Local practice uses a browser identity and synthetic grading cases. Start as many interviews as you want, one at a time. The hosted weekly limit still applies to hosted accounts.
 
 ## Run locally
 
@@ -29,6 +29,14 @@ PREP_MODE=local LIVE_VOICE=false DATABASE_URL=postgres://prep:prep@127.0.0.1:554
 
 Open [Roundstride on localhost](http://127.0.0.1:8080/). Use only trusted practice programs in local mode. Keep the development server and Docker daemon private.
 
+### Choose a local interview mode
+
+- **Independent** runs code and tests locally with optional spoken prompts.
+- **ChatGPT text** uses your [ChatGPT plan](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites) for typed questions, proactive check-ins and scored feedback. Select **Continue with ChatGPT** and authorize plan usage. No API key or microphone is required. OpenAI’s usage limits and credit settings apply.
+- **Live voice** appears when you configure the [separately billed API](docs/development.md#test-live-audio-separately).
+
+The browser remembers your last selection. See [local ChatGPT setup](docs/development.md#connect-chatgpt-locally) for data handling, verification and troubleshooting.
+
 ## Start here
 
 | If you want to… | Read |
@@ -41,7 +49,7 @@ Open [Roundstride on localhost](http://127.0.0.1:8080/). Use only trusted practi
 | Find the next milestone and its acceptance checks | [Technical roadmap](docs/roadmap.md) |
 | Propose an improvement | [Contributing](CONTRIBUTING.md) |
 
-## The first release
+## Hosted interview flow
 
 1. Sign in with Google and choose **30 or 45 minutes**. Each account gets one interview per week. The longer interview draws from a harder set of problems.
 2. Discuss one problem with the AI interviewer over live voice. You can interrupt, ask clarifying questions, or think quietly while coding.

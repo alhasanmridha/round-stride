@@ -2,9 +2,17 @@
 
 [Roundstride](../README.md) · [Interview rules](interview-design.md) · [Troubleshooting](#troubleshooting)
 
-**Trying the local preview?** Follow the [setup guide](development.md). Choose **Open practice** on the landing page. The default preview uses a browser identity, real Docker runs and synthetic grading checks. It skips Google sign-in. Use **Prompts off** to turn on optional spoken practice prompts. AI conversation and AI scoring need a separate live configuration. Stay in the same browser profile and use the same address to keep your practice history.
+**Trying the local preview?** Follow the [setup guide](development.md). Choose **Open practice** on the landing page. The default preview uses a browser identity, real Docker runs and synthetic grading checks. It skips Google sign-in. Use **Prompts off** to turn on optional spoken practice prompts. Local interviews have no weekly cap. You can have one active interview at a time. Stay in the same browser profile and use the same address to keep your practice history.
 
-## Before you start
+## Local text interviews
+
+1. In Practice choose **ChatGPT text** and **Continue with ChatGPT**. Allow plan usage and check the selected account. The browser remembers your last mode. Use **Independent** to practice without AI or **Live voice** if a separately billed API key is configured.
+2. Select a duration and language and start. Type beside the editor. Enter sends your message and Shift+Enter adds a line. On a phone switch between **Problem & chat** and **Code & tests**.
+3. The interviewer can ask a question after a quiet pause. It uses your submitted messages, current code and recent run context. OpenAI processes these requests and scores the final program. Unsent chat drafts stay in the browser. Use invented examples and avoid sensitive data.
+4. If the plan or app limit is reached, keep coding and testing. Choose [Manage usage](https://chatgpt.com/settings/usage) to check limits and credit settings. Roundstride never switches to API billing on its own.
+5. When a limit blocks scoring, open the report for local test results. Choose **Retry scoring** with the original account within seven days of the interview ending. Retries use the saved evidence and keep the same deadline. If disconnected, reconnect the original account in Practice.
+
+## Before a hosted interview
 
 For a hosted interview you will need a Google account, a browser with microphone access, headphones or speakers, and a reliable connection. A laptop or desktop gives you enough room for the problem, editor, and output. Hosted programs run on a remote service.
 
@@ -15,9 +23,9 @@ Choose a time when you can speak aloud. Use practice code and invented input. Ke
 | **30 minutes** | One shorter coding problem | At minute 25 if still active |
 | **45 minutes** | One harder coding problem | At minute 40 if still active |
 
-Both choices use **one weekly interview**. Signing in elsewhere with the same account keeps the same allowance and history. The reset is Monday at 00:00 UTC. Check the time shown on your homepage for your local reset.
+In hosted mode both choices use **one weekly interview**. Signing in elsewhere with the same account keeps the same allowance and history. The reset is Monday at 00:00 UTC. Check the time shown on your homepage for your local reset.
 
-## Start an interview
+## Start a hosted interview
 
 1. Open the homepage and choose **Sign in with Google**. Use the same Google account each time to keep your reports together.
 2. Check whether an interview is available. If you already have an active interview, choose **Resume interview**.
@@ -37,7 +45,7 @@ Select the Roundstride logo to save and return to Practice. Your timer keeps run
 
 Read the statement, input and output format, constraints, and examples. Ask about ambiguity before coding. Explain a possible solution, why it works, and what you expect it to cost in time and memory.
 
-The interviewer can hear you and receive snapshots of your program at relevant moments, such as a pause, question, or run. You can interrupt it. If you need quiet time, say so and keep working. If you get stuck, describe what you have tried. The interviewer can offer a progressively more specific hint.
+In voice mode the interviewer can hear you and receive snapshots of your program at relevant moments, such as a pause, question, or run. You can interrupt it. If you need quiet time, say so and keep working. If you get stuck, describe what you have tried. The interviewer can offer a progressively more specific hint.
 
 ## Run a complete program
 
@@ -77,7 +85,7 @@ The values at indices 0 and 1 are 2 and 7. Their sum is 9. The answer is the pai
 
 ## Finish and review your work
 
-Choose **Finish**. With more than 90 seconds left, you can select **Discuss a follow-up**. This freezes the original program. Explain the change aloud, then select **Finish** and **Finish and get report**. You can also go directly to the report.
+Choose **Finish**. With more than 90 seconds left, you can select **Discuss a follow-up**. This freezes the original program. Explain the change in chat or aloud, then select **Finish** and **Finish and get report**. You can also go directly to the report.
 
 With five minutes left, decide whether to finish an edit, test an edge case, or explain unfinished work. Check the editor’s save status before you choose **Finish**. At timeout, the service can grade only changes it has received.
 
@@ -91,7 +99,7 @@ Start with your coaching and skill ratings. Scroll down to see the final checks,
 >
 > You caught the duplicate-value bug after a hint. Next time, try two equal values before coding and explain why the indices must differ.
 
-The live report covers problem solving, communication, code quality, complexity analysis, and testing. Hidden checks measure program behavior. The practice report uses only recorded run activity to estimate testing. Other categories remain unassessed without AI evaluation. “Not assessed” means there was too little evidence to assign a rating. An unavailable check does not mean your solution failed.
+The AI report covers problem solving, communication, code quality, complexity analysis, and testing. Hidden checks measure program behavior. The independent practice report uses only recorded run activity to estimate testing. Other categories remain unassessed without AI evaluation. “Not assessed” means there was too little evidence to assign a rating. An unavailable check does not mean your solution failed.
 
 ## Troubleshooting
 
@@ -109,6 +117,6 @@ The live report covers problem solving, communication, code quality, complexity 
 
 ## Your data
 
-Account history includes the final program and report. It excludes audio recordings and full conversation transcripts. Voice, code snapshots, and program input are processed during the interview by the app and its service providers. Live mode keeps short excerpts of recent turns for context and scoring. They are removed from the application database when scoring completes, with a one-day cleanup after the interview for stalled jobs. Provider retention terms must be confirmed before launch.
+Account history includes the final program and report. It excludes audio recordings and full conversation transcripts. Voice, code snapshots, and program input are processed during the interview by the app and its service providers. Live mode keeps short excerpts of recent turns for context and scoring. They are removed from the application database when scoring completes, with a one-day cleanup after the interview for stalled jobs. Local text mode clears recent messages when the interview ends. For plan-limited reports, temporary scoring notes are kept locally until scoring succeeds or the seven-day window closes. If the app was off at expiry, cleanup runs on restart. Provider retention terms must be confirmed before launch.
 
 If you report a problem, use a small invented example. Remove personal details, private links, code you cannot share, and screenshots of real reports. See [how to contribute safely](../CONTRIBUTING.md).

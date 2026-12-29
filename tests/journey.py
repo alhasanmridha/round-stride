@@ -32,7 +32,7 @@ def until(path, key, pending):
 
 
 if __name__ == "__main__":
-    assert api("config") == {"supabase": None, "voice": False}
+    assert api("config") == {"local": True, "supabase": None, "voice": False}
     settings = dict(minutes=30, language="python")
     api("me", token="", status=401)
     api("interviews", dict(minutes=10, language="python"), status=422)
@@ -97,5 +97,10 @@ if __name__ == "__main__":
     api(path + "/report", status=404, token=other)
     assert api("interviews", token=other) == []
     assert len(api("interviews")) == 1
-    api("interviews", settings, status=429)
+    me = api("me")
+    assert me["eligible"] and me["reset"] is None
+    again = "interviews/" + api("interviews", settings)["id"]
+    assert again != path
+    second = api(again + "/start", dict(settings, controller=api(again + "/voice", {})["controller"]))
+    assert second["state"] == "active" and second["problem"] != s["problem"]
     print("Passed admission, takeover, run outcomes, post-interview grading, privacy, quota and history.")

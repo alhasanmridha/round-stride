@@ -2,16 +2,22 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, Check, ChevronDown, Clipboard, FileCode2, Target, TrendingUp } from 'lucide-react'
 import { api, date, languages, message, type Report, type Session } from './api'
 import { Alert, Loading } from './ui'
+import { ManageUsage } from './ModePicker'
 import { coaching, verdict } from './view'
 
-function Feedback({ report }: { report: Report }) {
+function Feedback({ report, mode, limited }: { report: Report; mode: Session['mode']; limited: boolean }) {
   const { strength, focus } = coaching(report)
   const others = report.ratings.filter((item) => item !== strength && item !== focus)
   return (
     <>
       {!report.ai && (
         <p className="limited">
-          AI evaluation was unavailable. Only recorded test runs can receive a practice rating.
+          {mode === 'practice'
+            ? 'Independent practice scores testing from your runs. Choose ChatGPT text before your next interview for AI feedback on all five skills.'
+            : limited
+              ? 'The testing rating reflects your recorded runs. Other skills have no AI assessment.'
+              : report.feedback_error ||
+                'AI evaluation was unavailable. Only recorded test runs can receive a practice rating.'}
         </p>
       )}
       {(strength || focus) && (
@@ -53,7 +59,9 @@ function Feedback({ report }: { report: Report }) {
                 </strong>
               )}
             </div>
-            <p>{report.ai ? item.feedback : item.feedback.replace(/^No reliable assessment available\. /, '')}</p>
+            <p>
+              {report.ai ? item.feedback : item.feedback.replace(/^No reliable assessment available\. /, '')}
+            </p>
           </article>
         ))}
       </div>
@@ -111,9 +119,28 @@ export function Results({
 }) {
   const [current, setCurrent] = useState(session)
   const [error, setError] = useState('')
+  const [retrying, setRetrying] = useState(false)
+  async function retry() {
+    setError('')
+    setRetrying(true)
+    try {
+      setCurrent(
+        await api<Session>('/interviews/' + current.id + '/report/retry', { account: current.account })
+      )
+    } catch (e) {
+      setError(message(e))
+      try {
+        setCurrent(await api<Session>('/interviews/' + current.id + '/report'))
+      } catch {
+        /* Keep the last published checks visible offline. */
+      }
+    } finally {
+      setRetrying(false)
+    }
+  }
   const [copy, setCopy] = useState('Copy')
   useEffect(() => {
-    if (current.state !== 'scoring' || error) return
+    if ((current.state !== 'scoring' && current.feedback !== 'retrying') || error) return
     let alive = true
     const poll = setTimeout(() => {
       api<Session>('/interviews/' + current.id + '/report')
@@ -129,6 +156,14 @@ export function Results({
       clearTimeout(poll)
     }
   }, [current, error])
+  useEffect(() => {
+    if (!current.retry_until || current.feedback === 'expired') return
+    const timer = setTimeout(
+      () => setCurrent((s) => (s.retry_until ? { ...s, feedback: 'expired' } : s)),
+      Math.max(0, Date.parse(current.retry_until) - Date.parse(current.server_time))
+    )
+    return () => clearTimeout(timer)
+  }, [current])
   const { report, source } = current
   return (
     <main className="wrap report">
@@ -138,11 +173,42 @@ export function Results({
       </button>
       <h1>{current.problem.title}</h1>
       <p className="subtitle">
-        {languages[current.language]} · {current.minutes} minutes · {date(current.started_at)}
+        {current.mode === 'practice'
+          ? 'Independent practice'
+          : current.mode === 'chatgpt'
+            ? 'ChatGPT text'
+            : 'Live voice'}{' '}
+        · {languages[current.language]} · {current.minutes} minutes · {date(current.started_at)}
       </p>
       {report ? (
         <>
-          <Feedback report={report} />
+          {current.retry_until && (
+            <section className="surface retry-panel">
+              {current.feedback === 'expired' ? (
+                <strong>The seven-day scoring window has closed.</strong>
+              ) : (
+                <>
+                  <strong>Your test results are ready</strong>
+                  <p>
+                    ChatGPT usage reached its limit. Retry AI feedback with the original ChatGPT account by{' '}
+                    {date(current.retry_until)}. Temporary notes are cleared after scoring or at expiry.
+                  </p>
+                  <div className="retry-actions">
+                    <ManageUsage />
+                    <button
+                      className="btn secondary"
+                      disabled={retrying || current.feedback === 'retrying'}
+                      onClick={retry}
+                    >
+                      {retrying || current.feedback === 'retrying' ? 'Scoring…' : 'Retry scoring'}
+                    </button>
+                  </div>
+                </>
+              )}
+              {error && <Alert dismiss={() => setError('')}>{error}</Alert>}
+            </section>
+          )}
+          <Feedback report={report} mode={current.mode} limited={!!current.retry_until} />
           <Evidence report={report} revision={current.revision} />
         </>
       ) : error ? (

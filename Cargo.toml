@@ -7,6 +7,9 @@ publish = false
 
 [dependencies]
 anyhow = "1"
+base64 = "0.22"
+sha2 = "0.10"
+jsonwebtoken = { version = "10", default-features = false, features = ["rust_crypto"] }
 axum = "0.8"
 chrono = { version = "0.4", features = ["serde"] }
 dotenvy = "0.15"
@@ -20,6 +23,9 @@ tokio = { version = "1", features = ["full"] }
 tokio-tungstenite = { version = "0.28", features = ["rustls-tls-webpki-roots"] }
 tower-http = { version = "0.6", features = ["fs"] }
 uuid = { version = "1", features = ["v4","serde"] }
+
+[dev-dependencies]
+rsa = "0.9"
 
 [profile.dev]
 debug = 0
