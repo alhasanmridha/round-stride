@@ -47,7 +47,7 @@ Open [Roundstride on localhost](http://127.0.0.1:8080/) and select **Open practi
 3. Write a complete program in **C++, Python, Java, or Kotlin**. Run examples and custom input using standard input and output.
 4. Explain your reasoning and discuss any follow-up aloud. The app runs hidden checks after the interview and saves a private report with your final program.
 
-The [Kotlin backend](backend/src/main/kotlin/roundstride) packages React, TypeScript and CodeMirror into one executable JAR. Run `make integration` to verify the complete local workflow. Legacy Rust sources remain available for comparison until the [staging checks](docs/roadmap.md) pass. They are outside the build and deployment.
+The [Kotlin backend](backend/src/main/kotlin/roundstride) packages React, TypeScript and CodeMirror into one executable JAR. Run `make integration` to verify the complete local workflow.
 
 ## Working in public
 

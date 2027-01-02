@@ -16,7 +16,7 @@ Roundstride targets an email-allowlisted beta in South Asia. Use a fresh databas
 | 6. Grading | Leased worker, verdict checkpoints, frozen source, validated ratings and limited fallback. | [Restart test](../tests/integration.sh), repeated Finish, owner isolation, output cleanup and simulated evaluation. |
 | 7. AWS staging | Infrastructure and operating instructions prepared. Deployment pending. | [Staging steps](../infra/README.md) and real sign-in, voice, grading and restore evidence. |
 | 8. Beta checks | Live trials pending. | Use the staging matrix and trial checklist below. |
-| 9. Cutover | Blocked until staging passes. | Repeat a clean build and smoke test, rehearse rollback and start with an empty beta allowlist. |
+| 9. Private beta launch | Pending staging verification. | Repeat a clean build and smoke test, rehearse rollback and start with an empty beta allowlist. |
 
 ## Staging acceptance
 
@@ -28,8 +28,8 @@ Roundstride targets an email-allowlisted beta in South Asia. Use a fresh databas
 
 Record synthetic identifiers only. Use [the trial log template](../infra/trials.csv) in a private working directory. Keep actual data and operational evidence out of version control.
 
-## Cutover and rollback
+## Private beta launch and rollback
 
-After the live gates pass, remove the six legacy Rust sources, Cargo manifests and toolchain pin, and retire the old SQLx migration path. Keep old databases untouched. Verify the clean release without those files or any paid credentials. Rebuild the JAR, repeat staging smoke tests and confirm a separate, empty beta database, new secrets and no approved testers.
+Run `make setup` and `make integration` from a clean checkout without paid credentials. Test the resulting JAR in staging. Before the first beta deployment, confirm a separate, empty database, new secrets and an empty allowlist.
 
 Follow the [rollback procedure](../infra/README.md#rollback) before opening access. Invite approved addresses gradually. Pause admission if the budget, save reliability, isolation or grading recovery is in doubt.

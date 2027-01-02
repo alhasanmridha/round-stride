@@ -2,7 +2,7 @@
 
 [Architecture](architecture.md) · [Schema](../backend/src/main/resources/db/migration) · [Candidate data](user-guide.md#your-data)
 
-Start with an empty PostgreSQL database. Flyway owns the application schema. Keep local, staging and beta credentials, accounts and allowlists separate. No data import from earlier installations is required.
+Start with an empty PostgreSQL database. Flyway owns the application schema. Keep local, staging and beta credentials, accounts and allowlists separate.
 
 ## Records
 

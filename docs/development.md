@@ -13,7 +13,7 @@ make setup
 make run
 ```
 
-`setup` installs the locked web packages, pulls PostgreSQL 16 and builds [the local compiler image](../runner/Dockerfile). `run` starts PostgreSQL on loopback port 55433, builds React and the executable JAR, then starts the service. Flyway initializes a **fresh database** in the `roundstride-kotlin` Compose project. Leave the previous database, volume and migrations separate.
+`setup` installs the locked web packages, pulls PostgreSQL 16 and builds [the local compiler image](../runner/Dockerfile). `run` starts PostgreSQL on loopback port 55433, builds React and the executable JAR, then starts the service. Flyway applies the [application migrations](../backend/src/main/resources/db/migration) to the database in the `roundstride-kotlin` Compose project.
 
 Open [127.0.0.1 on port 8080](http://127.0.0.1:8080/) and choose **Open practice**. For live React edits run `npm --prefix web run dev` while Spring listens on 8080. Use the packaged app for OAuth callbacks. Stop the server with Ctrl+C. `docker compose stop db` preserves the local volume.
 
