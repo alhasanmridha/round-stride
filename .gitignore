@@ -7,3 +7,14 @@ dist/
 .DS_Store
 /private/
 *.tsbuildinfo
+.gradle/
+.kotlin/
+backend/build/
+.terraform/
+*.tfstate*
+*.tfvars
+__pycache__/
+*.pem
+infra/judge0.conf
+infra/app.env
+infra/parameters.json

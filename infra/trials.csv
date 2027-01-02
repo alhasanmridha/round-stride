@@ -1,0 +1,1 @@
+release,case_version,trial_id,region,duration_minutes,language,runtime_id,concurrent_sessions,save_ms,run_ms,reconnect_seconds,report_seconds,verdict,weekly_attempts,voice_usd,transcription_usd,evaluation_usd,retry_usd,aws_forecast_usd,checks_passed,follow_up

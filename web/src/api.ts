@@ -1,5 +1,3 @@
-import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-
 export const languages = { python: 'Python', cpp: 'C++', java: 'Java', kotlin: 'Kotlin' }
 export type Language = keyof typeof languages
 export type Settings = { minutes: number, language: Language }
@@ -20,20 +18,20 @@ export type Session = Settings & {
 export type History = (Pick<Session, 'id' | 'language' | 'minutes' | 'started_at' | 'state'> & { title: string })[]
 export type Me = { eligible: boolean, active: Session | null, reset: string }
 export type Run = { status: string, revision: number, kind: string, result?: { stdout: string, stderr: string, expected: string | null } }
-export type Config = { supabase: [string, string] | null, voice: boolean }
-export let auth: SupabaseClient | null = null
+export type Config = { local: boolean, email: string | null, voice: boolean, google: boolean, csrf: string }
+let csrf = ''
 
-export async function init() {
-  const config: Config = await fetch('/api/v1/config').then(r => r.json())
-  if (config.supabase) auth = createClient(...config.supabase)
-  if (!auth && !localStorage.prepId) localStorage.prepId = 'demo-' + crypto.randomUUID()
+export async function init(): Promise<Config> {
+  const res = await fetch('/api/v1/config')
+  if (!res.ok) throw Error('Could not load configuration.')
+  const config: Config = await res.json()
+  csrf = config.csrf
   return config
 }
 
 export async function api<T>(path: string, data?: object, method = data ? 'POST' : 'GET'): Promise<T> {
-  const token = auth ? (await auth.auth.getSession()).data.session?.access_token : localStorage.prepId
   const response = await fetch('/api/v1' + path, {
-    method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    method, headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf },
     body: data ? JSON.stringify(data) : undefined, signal: AbortSignal.timeout(40000)
   })
   if (!response.ok) {

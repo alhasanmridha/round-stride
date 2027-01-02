@@ -1,0 +1,19 @@
+{
+  auto_https disable_redirects
+}
+{$ROUNDSTRIDE_DOMAIN} {
+  header {
+    Strict-Transport-Security "max-age=31536000"
+    Referrer-Policy "no-referrer"
+    Permissions-Policy "microphone=(self), camera=()"
+    X-Content-Type-Options nosniff
+  }
+  @internal path /actuator/*
+  respond @internal 404
+  request_body {
+    max_size 1MB
+  }
+  reverse_proxy 127.0.0.1:8080 {
+    header_up -Forwarded
+  }
+}

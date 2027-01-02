@@ -2,11 +2,11 @@
 
 [Roundstride](../README.md) · [Interview rules](interview-design.md) · [Troubleshooting](#troubleshooting)
 
-**Trying the local preview?** Follow the [setup guide](development.md). Choose **Open practice** on the landing page. The default preview uses a browser identity, real Docker runs and synthetic grading checks. It skips Google sign-in. Use **Prompts off** to turn on optional spoken practice prompts. AI conversation and AI scoring need a separate live configuration. Stay in the same browser profile and use the same address to keep your practice history.
+**Trying the local preview?** Follow the [setup guide](development.md). Choose **Open practice** on the landing page. The default preview uses a temporary browser session, real Docker runs and synthetic grading checks. It skips Google sign-in. Use **Prompts off** to turn on optional spoken practice prompts. AI conversation and AI scoring need a separate live configuration. Local history is tied to the current session. Clearing the cookie or letting the session expire loses access to it.
 
 ## Before you start
 
-For a hosted interview you will need a Google account, a browser with microphone access, headphones or speakers, and a reliable connection. A laptop or desktop gives you enough room for the problem, editor, and output. Hosted programs run on a remote service.
+For a hosted interview you will need an approved email address, a browser with microphone access, headphones or speakers, and a reliable connection. A laptop or desktop gives you enough room for the problem, editor, and output. Hosted programs run on a remote service.
 
 Choose a time when you can speak aloud. Use practice code and invented input. Keep employer code, passwords, API keys, and other personal information out of the editor and the conversation.
 
@@ -19,7 +19,7 @@ Both choices use **one weekly interview**. Signing in elsewhere with the same ac
 
 ## Start an interview
 
-1. Open the homepage and choose **Sign in with Google**. Use the same Google account each time to keep your reports together.
+1. Choose **Sign in**. Use **Continue with Google** or **Create account** with the email address approved for the beta. Email links expire after 20 minutes. Choose a password of at least 12 characters and at most 72 UTF-8 bytes. To add another sign-in method, sign in first and select your account in the header. Use **Forgot password?** if you need to reset an existing password.
 2. Check whether an interview is available. If you already have an active interview, choose **Resume interview**.
 3. Select the duration and one of C++, Python, Java, or Kotlin.
 4. Select **Check microphone** and speak for a few seconds. The meter shows input level and releases your microphone after the test. Live interviews request microphone access when you start. If the check fails, fix the issue before starting.
@@ -98,10 +98,11 @@ The live report covers problem solving, communication, code quality, complexity 
 | What you see | What to do |
 | --- | --- |
 | Google sign-in returns to the homepage without your history | Check which Google account you selected. Sign in again with the account used for the interview. |
+| No email arrives | Check that you used the approved address, check spam and wait before requesting another link. Use the same sign-in method you originally chose. |
 | The microphone check fails | Allow microphone access for the site, select the intended input device, and retry the check. Setup failures should leave the attempt available. |
-| You cannot hear the interviewer | Check your audio output and connection. Reconnect to the active interview if prompted. |
+| You cannot hear the interviewer | Keep coding and running tests. The app retries voice automatically and preserves mute. Check your audio device and microphone permission. The timer keeps running. |
 | The tab closes or the connection drops | Sign in again and choose **Resume interview**. This restores the latest saved draft and keeps the original deadline. |
-| A second tab finds an active session | Continue in one tab. Taking over in the new tab transfers control of the existing interview. |
+| Another tab takes over the interview | Continue in one tab. Taking over in the new tab transfers control of the existing interview. |
 | A sample fails despite the right algorithm | Check the specified input order, index convention, output formatting, and extra printed text. |
 | A run times out or the runner is unavailable | Check loops and input handling for a timeout. A service outage is a separate result. Keep coding and retry when the service recovers. |
 | The report is still pending | Reopen the same entry in **History** later. Starting another interview is unnecessary. |

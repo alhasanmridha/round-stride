@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+[ "$#" = 2 ] || { echo "Usage: infra/allowlist add|remove email" >&2; exit 2; }
+case "$1" in
+  add) psql -X -v ON_ERROR_STOP=1 -v address="$2" <<'SQL'
+INSERT INTO beta_allowlist(email) VALUES(lower(trim(:'address'))) ON CONFLICT DO NOTHING;
+SQL
+  ;;
+  remove) psql -X -v ON_ERROR_STOP=1 -v address="$2" <<'SQL'
+BEGIN;
+DELETE FROM beta_allowlist WHERE email=lower(trim(:'address'));
+DELETE FROM spring_session WHERE principal_name=lower(trim(:'address'));
+COMMIT;
+SQL
+  ;;
+  *) echo 'Expected add or remove' >&2; exit 2;;
+esac

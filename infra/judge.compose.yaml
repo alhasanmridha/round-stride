@@ -1,0 +1,50 @@
+# Run only on the isolated execution host. Pin the three image digests in its .env.
+x-judge: &judge
+  image: ${JUDGE_IMAGE:?Set a reviewed Judge0 CE image digest}
+  pull_policy: never
+  privileged: true
+  restart: unless-stopped
+  env_file: judge0.conf
+  volumes:
+    - ./judge0.conf:/judge0.conf:ro
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_healthy}
+  logging:
+    driver: local
+    options: {max-size: 5m, max-file: "2"}
+services:
+  server:
+    <<: *judge
+    ports: ["2358:2358"]
+  workers:
+    <<: *judge
+    command: ["./scripts/workers"]
+  db:
+    image: ${PG_IMAGE:?Set a reviewed PostgreSQL image digest}
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: judge0
+      POSTGRES_DB: judge0
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set the private Judge0 database secret}
+    volumes: [judge-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","judge0"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  redis:
+    image: ${CACHE_IMAGE:?Set an open-source Redis compatible image digest}
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set the queue secret}
+    command: ["sh","-c",'exec docker-entrypoint.sh redis-server --appendonly no --requirepass "$$REDIS_PASSWORD"']
+    healthcheck:
+      test: ["CMD-SHELL",'redis-cli -a "$$REDIS_PASSWORD" ping | grep PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 15
+volumes:
+  judge-data:

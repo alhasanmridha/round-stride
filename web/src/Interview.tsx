@@ -61,7 +61,6 @@ export default function Interview({ session, connection, voice, offline, done, l
   const [saveStatus, setSave] = useState('Saved')
   const [error, setError] = useState('')
   const [replaced, setReplaced] = useState(false)
-  const [controlLost, setControlLost] = useState(false)
   const [busy, setBusy] = useState(false)
   const [muted, setMuted] = useState(false)
   const [speak, setSpeak] = useState(false)
@@ -140,7 +139,7 @@ export default function Interview({ session, connection, voice, offline, done, l
           connection.close()
           setReplaced(true)
           setShowDialog(false)
-        } else if (voice && !status.connected) setControlLost(true)
+        } else if (voice && !status.connected) connection.retry()
       } catch {
         /* Transient outages are retried on the next tick. */
       }
@@ -301,10 +300,9 @@ export default function Interview({ session, connection, voice, offline, done, l
           <button onClick={leave}>Return to Practice</button>
         </div>
       )}
-      {!replaced && !ended && (offline || controlLost) && (
+      {!replaced && !ended && offline && (
         <div className="notice" role="alert">
-          Voice disconnected. The timer is still running.{' '}
-          <button onClick={resume}>Save and return to resume</button>
+          Reconnecting voice… You can keep coding, testing and saving. The timer is still running.
         </div>
       )}
       {error && !showDialog && (

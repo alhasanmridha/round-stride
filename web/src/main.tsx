@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LogOut, UserRound } from 'lucide-react'
-import { api, auth, init, message, type Config, type Session, type Settings } from './api'
+import { api, init, message, type Config, type Session, type Settings } from './api'
 import { connect, getMic, type Connection } from './audio'
 import { Alert, Brand, Loading, ThemeButton, ThemeProvider } from './ui'
 import { Dashboard } from './Practice'
@@ -11,12 +11,18 @@ import '@fontsource-variable/dm-sans'
 import '@fontsource-variable/manrope'
 import '@fontsource-variable/jetbrains-mono'
 import './styles.css'
+import './account.css'
+import { Account } from './Account'
+
+const passwordToken = new URLSearchParams(location.hash.slice(1)).get('password') || ''
+if (passwordToken) history.replaceState(null, '', '/')
 
 const Interview = lazy(() => import('./Interview'))
 type Live = { session: Session; connection: Connection }
 type Page = 'home' | 'practice' | 'history'
 
 function App() {
+  const [account, setAccount] = useState(!!passwordToken || location.search.includes('signin'))
   const [config, setConfig] = useState<Config>()
   const [name, setName] = useState('')
   const [page, setPage] = useState<Page>('home')
@@ -36,7 +42,7 @@ function App() {
     setError('')
     setPage(next)
     setReport(undefined)
-    if (!auth) sessionStorage.setItem('roundstride.localPage', next)
+    if (config?.local) sessionStorage.setItem('roundstride.localPage', next)
     if (location.hash) history.replaceState(null, '', location.pathname + location.search)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
@@ -45,12 +51,9 @@ function App() {
     init()
       .then(async (c) => {
         setConfig(c)
-        if (auth) {
-          const {
-            data: { session },
-          } = await auth.auth.getSession()
-          if (!session) return
-          setName(session.user.email || 'Account')
+        if (!c.local) {
+          if (!c.email) return
+          setName(c.email)
           go('practice')
         } else {
           setName('Local practice')
@@ -67,21 +70,11 @@ function App() {
       location.reload()
       return
     }
-    if (name || !auth) {
+    if (name || config.local) {
       go('practice')
       return
     }
-    setBusy(true)
-    try {
-      const { error } = await auth.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: location.origin },
-      })
-      if (error) throw error
-    } catch (e) {
-      fail(e)
-      setBusy(false)
-    }
+    setAccount(true)
   }
 
   async function launch(settings: Settings) {
@@ -90,17 +83,26 @@ function App() {
     setOffline(false)
     let mic: MediaStream | null = null
     let connection: Connection | undefined
+    let abandon: (() => void) | undefined
     try {
-      if (config?.voice) mic = await getMic()
-      const { id } = await api<{ id: string }>('/interviews', settings)
-      const path = '/interviews/' + id
-      connection = await connect(path, mic, () => setOffline(true))
-      const session = await api<Session>(path + '/start', { ...settings, controller: connection.controller })
+      const prepared = await api<{ id: string, state: string }>('/interviews', settings)
+      const path = '/interviews/' + prepared.id
+      const resume = prepared.state !== 'preparing'
+      const { controller } = await api<{controller: string}>(path + '/control', {})
+      if (!resume) abandon = () => { void api(path + '/abandon', { controller }).catch(() => {}) }
+      if (config?.voice) {
+        try { mic = await getMic() } catch (error) {
+          if (!resume) throw error
+        }
+      }
+      connection = await connect(path, mic, setOffline, controller, !!config?.voice, resume)
+      const session = await api<Session>(path + '/start', { ...settings, controller })
       current.current = connection
       setLive({ session, connection })
       return true
     } catch (e) {
       connection?.close()
+      abandon?.()
       mic?.getTracks().forEach((t) => t.stop())
       fail(e)
       return false
@@ -130,6 +132,10 @@ function App() {
       {error}
     </Alert>
   )
+  if (config && !config.local && account) return <Account config={config} token={passwordToken} back={() => {
+    setAccount(false)
+    history.replaceState(null, '', '/')
+  }} />
   if (config && live)
     return (
       <Suspense fallback={<Loading>Opening interview…</Loading>}>
@@ -150,8 +156,8 @@ function App() {
     return (
       <Landing
         enter={enter}
-        signedIn={!!auth && !!name}
-        local={!!config && !config.supabase}
+        signedIn={!config?.local && !!name}
+        local={!!config?.local}
         busy={busy || !config}
         alert={alert}
       />
@@ -179,23 +185,19 @@ function App() {
           <div className="header-actions">
             <ThemeButton />
             <div className="account">
-              <span className="initial">
-                <UserRound size={16} />
-              </span>
-              <span title={name}>{name}</span>
-              {auth && (
-                <button
-                  className="icon-btn"
-                  aria-label="Sign out"
-                  title="Sign out"
-                  disabled={busy}
-                  onClick={() =>
-                    auth?.auth.signOut().then(({ error }) => (error ? fail(error) : location.reload()))
-                  }
-                >
-                  <LogOut />
+              {config.local ? <>
+                <span className="initial"><UserRound size={16} /></span>
+                <span>{name}</span>
+              </> : <>
+                <button className="account-settings" aria-label="Sign-in methods" title="Sign-in methods"
+                  disabled={busy} onClick={() => setAccount(true)}>
+                  <UserRound size={16} /><span>{name}</span>
                 </button>
-              )}
+                <form action="/logout" method="post">
+                  <input type="hidden" name="_csrf" value={config.csrf} />
+                  <button className="icon-btn" aria-label="Sign out" title="Sign out" disabled={busy}><LogOut /></button>
+                </form>
+              </>}
             </div>
           </div>
         </div>

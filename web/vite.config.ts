@@ -15,5 +15,5 @@ export default defineConfig({
       }
     }
   },
-  server: { host: '127.0.0.1', proxy: { '/api': 'http://127.0.0.1:8080' } }
+  server: { host: '127.0.0.1', proxy: Object.fromEntries(['/api', '/login', '/logout', '/oauth2'].map(path => [path,'http://127.0.0.1:8080'])) }
 })

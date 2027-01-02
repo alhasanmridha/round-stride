@@ -1,74 +1,53 @@
 # Running Roundstride
 
-[Overview](../README.md) · [Candidate guide](user-guide.md) · [Release checks](roadmap.md)
+[Overview](../README.md) · [Candidate guide](user-guide.md) · [Staging](../infra/README.md)
 
 ## Local setup
 
-Use Rust 1.93.1 with rustfmt and Clippy, Node 22.20 with npm 10, Python 3.9 or later for fixture tests, and Docker with Compose v2. Run commands from the repository root. The [toolchain file](../rust-toolchain.toml) selects Rust for this directory. Docker must be running.
+Use OpenJDK 21, Node 22.20 with npm, Python 3.9+, OpenSSL, Make, Bash, curl and Docker with Compose v2. Select JDK 21 with `JAVA_HOME` and `PATH`. On macOS with JDK 21 installed, use `export JAVA_HOME=$(/usr/libexec/java_home -v 21)`. The Gradle wrapper downloads Gradle 9.3.1 on first use. The [build](../backend/build.gradle.kts) pins Kotlin and Spring Boot.
 
-**First setup downloads dependencies and images.** Skip this block when the tools, images and dependencies are already available. The local compiler image uses Debian Bookworm packages, including Kotlin 1.3.31. Write Kotlin programs with `readLine()` or a buffered reader.
-
-```sh
-cargo fetch --locked
-npm ci --prefix web
-docker compose pull db
-docker build -t better-prep-runner:dev runner
-```
-
-**Start with existing dependencies.** Copy [.env.example](../.env.example) to `.env` only if you have no existing configuration. Keep the default local settings for the first run.
+Run these commands at the repository root with Docker running.
 
 ```sh
-docker compose up -d --pull never --wait db
-npm --offline --prefix web run build
-cargo run --locked --offline
+make setup
+make run
 ```
 
-Visit [127.0.0.1 on port 8080](http://127.0.0.1:8080/). Axum applies migrations and serves `web/dist`. For live frontend edits, keep the API running and use `npm --offline --prefix web run dev` in another terminal. Its proxy expects port 8080. Stop each process with Ctrl+C. Use `docker compose stop db` to stop PostgreSQL while keeping its data volume.
+`setup` installs the locked web packages, pulls PostgreSQL 16 and builds [the local compiler image](../runner/Dockerfile). `run` starts PostgreSQL on loopback port 55433, builds React and the executable JAR, then starts the service. Flyway initializes a **fresh database** in the `roundstride-kotlin` Compose project. Leave the previous database, volume and migrations separate.
 
-**Local identity.** Each browser profile and origin uses a random demo identity in local storage. Reopen the same origin to return to history. A separate temporary browser profile provides an independent test account. Never expose local mode to other users. Anyone with access to the local identity can act as that account. Never connect local mode to a production database.
+Open [127.0.0.1 on port 8080](http://127.0.0.1:8080/) and choose **Open practice**. For live React edits run `npm --prefix web run dev` while Spring listens on 8080. Use the packaged app for OAuth callbacks. Stop the server with Ctrl+C. `docker compose stop db` preserves the local volume.
 
-**Local execution.** Each run uses the prebuilt image with pulling disabled, no host mounts, no external network, a read-only root and a writable temporary filesystem. A non-root process gets one CPU, 768 MiB, 96 processes, up to 22 seconds to compile and four seconds to run. The local Docker path is for trusted development exercises. It has no production security certification. Limit the API to loopback and keep access to Docker private.
+The default session is temporary and local to the browser. Local execution accepts only trusted exercises. Each run starts a disposable container without network or host mounts and with a read-only root. The runner uses one CPU, 768 MiB of memory, a 22-second compilation limit and four seconds for execution. Its Debian Kotlin compiler differs from the backend toolchain. Use `readLine()` or a buffered reader in exercises.
 
 ## Verification
 
-Run these checks with the default local settings. Start the service first so the database has its migrations. The API journey creates an independent synthetic account and keeps its completed report in the development database.
-
 ```sh
-cargo fmt --check
-cargo clippy --offline --locked --all-targets -- -D warnings
-cargo test --offline --locked
-npm --offline --prefix web test
-npm --offline --prefix web run build
-python3 tests/fixtures.py
-python3 tests/journey.py
-TEST_DATABASE_URL=postgres://prep:prep@127.0.0.1:55432/prep cargo test --offline --locked -- --include-ignored --nocapture
+make test
+make integration
 ```
 
-- The regular Rust tests cover rotation, week boundaries, turn timing, result comparison and rating validation. The last command also runs the four compiler checks and a simulated WebSocket conversation against PostgreSQL. Only use a disposable test database.
-- Browser logic tests simulate media setup, mute, cleanup and a rejected offer. The timer test checks server time after refresh. No test sends audio to an external provider.
-- The fixture test independently checks expected answers for 20 public samples and 30 synthetic grading cases. It does not certify the entire language matrix.
-- The API journey covers concurrent preparation and reveal, takeover, stale writes, status codes, revision-specific runs, custom input, compile failure, crash, timeout, final edits, a frozen discussion, post-session checks, owner isolation and weekly denial.
-- For browser verification, start a session, edit a program, wait for **Saved**, refresh, resume and check the same program and deadline. Run a sample and custom input. Select **Finish**, discuss a follow-up, then finish and reopen the report from **History**. Restart the service and reopen it again.
+`test` builds the frontend, runs its tests, checks public fixtures, checks Kotlin formatting, runs backend tests and packages `backend/build/libs/roundstride.jar`. Run `cd backend && ./gradlew formatKotlin` to apply formatting. Use `make build` to just package the app.
 
-## Test live audio separately
+`integration` includes `test`, exercises all four local compilers, then starts a disposable PostgreSQL container and separate loopback application processes on ports 18089–18095. It needs the images from `make setup`. It tests admission races, saved revisions, idempotency, ownership, grading recovery, CSRF, SMTP verification, simulated Google OIDC, account linking, simulated Realtime and Responses calls, reconnect and spending reservations. It supplies synthetic credentials and a temporary signing key. No real account, private cases or paid call is required. The separate Judge0 matrix runs only when explicitly enabled in [staging](../infra/README.md).
 
-**Microphone check** measures input locally for about four seconds. Close the check or wait for it to finish. It releases the device without starting a session. This is available without provider credentials.
+## Configuration
 
-For an explicit live test on a trusted development machine, set `LIVE_VOICE=true` and `OPENAI_API_KEY` in the ignored `.env`, keep `PREP_MODE=local`, and restart. This enables billable Realtime and report requests. It still uses the local identity, Docker and synthetic grading cases. Use only synthetic code and speech. Without this opt-in, local mode uses optional browser speech synthesis and a limited practice report.
+Spring reads **exported environment variables**. [.env.example](../.env.example) lists the supported settings. A file named `.env` alone will not configure the JAR. Keep real credentials outside Git and the frontend.
 
-1. Check microphone input. Deny access once and verify the allowance remains available. Retry with headphones and microphone access.
-2. Wait for the greeting. Interrupt it and check that the remaining audio stops. Pause, edit, run a sample, then ask the interviewer about the result. Confirm it distinguishes the revision that ran from the latest draft.
-3. Mute, unmute, briefly disconnect, resume, and check the same problem and deadline. Use a second tab to verify handoff. Leave time for the warning at five minutes remaining.
-4. Finish and check that audio ends, the microphone is released and the report says whether AI ratings were available. Record only timings, error categories and cost. Repeat for the other duration.
+| Mode | Use | Dependencies |
+| --- | --- | --- |
+| `local` | Browser session for trusted practice | PostgreSQL and local Docker |
+| `accounts` | Exercise the allowlist and server-issued sessions on loopback | Add an SMTP test inbox, default port 1025. Google is optional. |
+| `hosted` | Private HTTPS beta | See [staging setup](../infra/README.md). All integrations and private grading material are required. |
 
-The [Realtime call endpoint](https://developers.openai.com/api/reference/resources/realtime/subresources/calls/methods/create/) receives the browser offer and a server-defined session. The server uses [voice activity detection](https://developers.openai.com/api/docs/guides/realtime-vad) with automatic replies disabled. The server sets the turn context and uses the [hangup endpoint](https://developers.openai.com/api/reference/resources/realtime/subresources/calls/methods/hangup/) when control ends. The models are configurable. Validate them against your project before testing.
+For a manual accounts test, start a local SMTP capture tool on 1025, then run `PREP_MODE=accounts make run`. After startup add an invented address from a second shell.
 
-## Hosted configuration
+```sh
+docker compose exec -T db psql -U prep -d roundstride -c "INSERT INTO beta_allowlist VALUES ('tester@example.invalid') ON CONFLICT DO NOTHING"
+```
 
-Set `PREP_MODE=hosted` only in a private staging environment. It requires the key above, a server-only PostgreSQL connection, [Google-only Supabase Auth](https://supabase.com/docs/guides/auth/social-sign-in/auth-google), a trusted Judge0 endpoint and a private grading file. Use the example variable names. Allow the app origin for OAuth redirects. Use only the public Supabase publishable key in the public configuration. Keep the database schema private and use a dedicated database role. Terminate HTTPS at a reverse proxy in front of the loopback listener.
+Choose **Sign in**, then **Create account**. Use the captured email to verify the address and set a password. Check login, logout and reset. A restart generates new local signing material unless a persistent `SIGNING_KEY` and `CLIENT_SECRET` are configured.
 
-Set the Judge0 base URL without a trailing slash. This adapter sends an `X-Auth-Token` header. Match the four configured IDs against the deployment’s language list. The [public language catalog](https://ce.judge0.com/languages) is only an example. Verify isolation, runtime limits and provider retention before accepting external submissions.
+## Paid provider checks
 
-Set `GRADING_CASES` to a server-only JSON file shaped like [the synthetic cases](../content/development-cases.json). Provide at least one case for every stable problem ID. Keep existing cases and their order immutable for jobs in progress. A provider outage produces an unavailable check or limited report. Never put server keys or grading inputs in frontend environment variables.
-
-**Release blockers.** Live Google, Realtime, AI grading and hosted Judge0 still need staging tests. Also validate all problem and language combinations, spending and admission caps, simulated worker crashes, retention and deletion policy, backups and service-failure credits. See the [roadmap](roadmap.md).
+`LIVE_VOICE=true` plus `OPENAI_API_KEY` enables real audio and evaluation in development. Use a dedicated project and synthetic data. Grant microphone access only during a deliberate test. Hosted mode uses the official service endpoint. Model names and rates are configurable. Check model access and current pricing before turning on paid calls. The [release checklist](roadmap.md) separates local verification from live trials.

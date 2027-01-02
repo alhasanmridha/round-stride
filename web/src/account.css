@@ -1,0 +1,18 @@
+.auth-screen { min-height:100dvh; display:grid; place-items:center; padding:24px }
+.auth-screen section { width:min(100%,410px); padding:clamp(22px,5vw,36px); border:1px solid var(--line); background:var(--panel); border-radius:22px }
+.auth-brand,.auth-links { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap }
+.auth-brand { margin-bottom:32px }
+.auth-screen h1 { font-family:var(--display); font-size:28px }
+.auth-screen p { margin:10px 0; color:var(--body); overflow-wrap:anywhere }
+.auth-screen form { display:grid; gap:16px; margin:20px 0 }
+.auth-screen label { font-size:14px; font-weight:600; display:grid; gap:6px }
+.auth-screen input,.auth-provider,.auth-submit { width:100%; min-height:46px; border:1px solid var(--edge); border-radius:10px; padding:10px 14px; background:var(--base); color:var(--text); font:inherit }
+.auth-provider { margin-top:15px }
+.auth-provider:hover { background:var(--hover) }
+.auth-screen input:focus-visible { outline:2px solid var(--accent) }
+.auth-submit { background:var(--button); color:#1c110b; font-weight:700; border:0 }
+.auth-links { color:var(--accent); font-size:14px; margin-top:15px }
+.auth-links button:hover { text-decoration:underline }
+.account-settings { display:flex; align-items:center; gap:8px; min-height:38px; min-width:32px; justify-content:center }
+.account-settings:hover { color:var(--accent) }
+@media(max-width:780px) { .app-header .account { gap:2px } }

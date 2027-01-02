@@ -15,19 +15,18 @@ Local mode scores testing based on recorded runs. The final program passed all t
 
 </details>
 
-**Runnable local preview.** A Rust service hosts the React app, stores interviews in PostgreSQL, and runs programs in disposable Docker containers. Local practice uses a browser identity, optional spoken prompts and synthetic checks. Live AI, Google sign-in and hosted execution need separate configuration and staging tests.
+**Kotlin and Spring Boot** serve the React app, manage interviews in PostgreSQL and run grading jobs. The local preview uses the Python runner in disposable containers and synthetic checks. The private beta configuration adds Spring Authorization Server, email or Google login, OpenAI voice and evaluation, and a private Judge0 CE installation. See the [AWS deployment guide](infra/README.md) for the remaining staging checks.
 
 ## Run locally
 
-See [development setup](docs/development.md) for prerequisites, first-time installation and provider options. Once the dependencies and images are present, run these commands from the repository root.
+Install OpenJDK 21, Node 22.20 with npm, Python 3, Make and Docker with Compose v2. From the repository root run
 
 ```sh
-docker compose up -d --pull never --wait db
-npm --offline --prefix web run build
-PREP_MODE=local LIVE_VOICE=false DATABASE_URL=postgres://prep:prep@127.0.0.1:55432/prep cargo run --locked --offline
+make setup
+make run
 ```
 
-Open [Roundstride on localhost](http://127.0.0.1:8080/). Use only trusted practice programs in local mode. Keep the development server and Docker daemon private.
+Open [Roundstride on localhost](http://127.0.0.1:8080/) and select **Open practice**. Local practice uses a new database on port 55433. Keep the app and Docker private and use trusted programs only. See [development setup](docs/development.md) for testing and configuration.
 
 ## Start here
 
@@ -35,7 +34,7 @@ Open [Roundstride on localhost](http://127.0.0.1:8080/). Use only trusted practi
 | --- | --- |
 | Start, resume and review an interview | [Candidate guide](docs/user-guide.md) |
 | Understand the interview rules and feedback | [Interview design](docs/interview-design.md) |
-| See how the browser, Rust service, and providers fit together | [System design](docs/architecture.md) |
+| See how the browser, Kotlin service and providers fit together | [System design](docs/architecture.md) |
 | Review storage, privacy, and recovery | [Data model](docs/data-model.md) |
 | Follow an interview through HTTP and live events | [API contracts](docs/api.md) |
 | Find the next milestone and its acceptance checks | [Technical roadmap](docs/roadmap.md) |
@@ -43,12 +42,12 @@ Open [Roundstride on localhost](http://127.0.0.1:8080/). Use only trusted practi
 
 ## The first release
 
-1. Sign in with Google and choose **30 or 45 minutes**. Each account gets one interview per week. The longer interview draws from a harder set of problems.
+1. Use your approved email address with Google or a verified password and choose **30 or 45 minutes**. Each account gets one interview per week. The longer interview draws from a harder set of problems.
 2. Discuss one problem with the AI interviewer over live voice. You can interrupt, ask clarifying questions, or think quietly while coding.
 3. Write a complete program in **C++, Python, Java, or Kotlin**. Run examples and custom input using standard input and output.
 4. Explain your reasoning and discuss any follow-up aloud. The app runs hidden checks after the interview and saves a private report with your final program.
 
-The backend uses **Rust, Axum, Tokio and SQLx**. The browser uses React, TypeScript and CodeMirror. See the [verification notes](docs/development.md#verification) for the differences between local checks and public release requirements.
+The [Kotlin backend](backend/src/main/kotlin/roundstride) packages React, TypeScript and CodeMirror into one executable JAR. Run `make integration` to verify the complete local workflow. Legacy Rust sources remain available for comparison until the [staging checks](docs/roadmap.md) pass. They are outside the build and deployment.
 
 ## Working in public
 

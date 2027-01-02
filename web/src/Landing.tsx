@@ -377,7 +377,7 @@ const questions = [
 type Props = { enter: () => void; local: boolean; signedIn: boolean; busy: boolean; alert: ReactNode }
 
 export function Landing({ enter, local, signedIn, busy, alert }: Props) {
-  const entry = local || signedIn ? 'Open practice' : 'Sign in with Google'
+  const entry = local || signedIn ? 'Open practice' : 'Sign in'
   return (
     <div className="landing" id="top">
       <header className="site-header">

@@ -8,9 +8,9 @@ Candidates should get practice explaining and testing their own solutions under 
 
 | Decision | Expected experience |
 | --- | --- |
-| Access | Public registration with Google only. One weekly interview per account, shared across durations and devices. |
+| Access | Private email allowlist with Google or verified email and password. One weekly interview per account, shared across durations and devices. |
 | Assignment | One problem from a fixed pool of ten. Five are for 30 minutes and five harder problems are for 45 minutes. |
-| Interaction | Live two-way voice. Candidates can interrupt the AI and ask questions as they code. |
+| Interaction | Live two-way voice. Candidates can interrupt or ask questions. If audio drops, coding and the timer continue while the browser reconnects. |
 | Programming | Full programs in C++, Python, Java, or Kotlin using standard input and output. |
 | Execution | Public examples and custom runs while coding. Hidden checks after the session. |
 | Ending | Warn with five minutes left. If a candidate finishes early, ask a relevant spoken follow-up if time allows. Otherwise end early. |
@@ -61,7 +61,7 @@ The service draws randomly from unseen problems for the chosen duration. Track t
 - A reference solution with its complexity, progressive hints, common alternative approaches, a scoring guide, and optional discussion prompts.
 - Private grading cases covering typical, boundary and misleading inputs. Keep production grading material outside this public repository. Supply synthetic fixtures for local work.
 
-## Proposed feedback rubric
+## Feedback rubric
 
 Use a 1–10 scale per category. For each score, identify an observation, explain its effect, and suggest one concrete practice step. Mark a category **Not assessed** if evidence is insufficient. Do not infer communication quality from one uncertain transcription.
 
